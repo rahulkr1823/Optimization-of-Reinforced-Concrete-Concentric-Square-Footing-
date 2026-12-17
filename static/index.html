@@ -1703,6 +1703,11 @@
         <thead><tr><th>Method</th><th>Dimension (B × B × D)</th><th>Concrete (m³)</th><th>Steel Vol (m³)</th><th>Steel Wt (kg)</th><th>Total Cost (INR)</th><th>Safe?</th></tr></thead>
         <tbody>${rows.map(x => `<tr><td><strong>${x.name}</strong></td><td>${x.r.footing_dimension}</td><td>${x.r.concrete_volume_m3}</td><td>${x.r.steel_volume_m3}</td><td>${x.r.steel_weight_kg}</td><td>₹${Math.round(x.r.total_cost).toLocaleString()}${x.tag}</td><td>${x.r.is_safe ? 'SAFE' : 'UNSAFE'}</td></tr>`).join('')}</tbody>`;
 
+      const labels = ['Manual', 'Optimizer', 'ANN', 'RF', 'DT'];
+      const costs = [m.total_cost, o.total_cost, ...data.algorithms.map(a => a.total_cost)];
+      const concs = [m.concrete_volume_m3, o.concrete_volume_m3, ...data.algorithms.map(a => a.concrete_volume_m3)];
+      const steels = [m.steel_weight_kg, o.steel_weight_kg, ...data.algorithms.map(a => a.steel_weight_kg)];
+
       if (charts['costCmp']) {
         charts['costCmp'].data.datasets[0].data = costs;
         charts['costCmp'].update('active');
