@@ -7,24 +7,27 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
   <style>
     :root {
-      --navy-deep: #071525;
-      --navy-sec: #123B56;
-      --blue-steel: #1E4E79;
-      --accent-cyan: #00B8D9;
-      --accent-copper: #C58D52;
-      --concrete-grey: #D7E3EA;
-      --surface-light: #F5F8FC;
-      --surface-warm: #FAF8F3;
-      --card-bg: #FFFFFF;
-      --border: #DCE6F0;
-      --border-strong: #BBD0E2;
-      --text-main: #0A1929;
-      --text-muted: #4A6278;
+      --charcoal: #101820;
+      --charcoal-2: #182530;
+      --teal: #176B70;
+      --teal-light: #1F8A90;
+      --copper: #C58D52;
+      --copper-soft: #E5B985;
+      --concrete: #B8C2C5;
+      --soil: #927252;
+      --ivory: #F5F2EB;
+      --ivory-card: #FCFBF8;
+      --surface-white: #FFFFFF;
+      --border: #DDD6C8;
+      --border-strong: #C2B8A6;
+      --text-main: #101820;
+      --text-muted: #525E66;
       --green-bg: #DCFCE7;
       --green-tx: #166534;
       --red-bg: #FEE2E2;
@@ -38,7 +41,7 @@
     body {
       margin: 0;
       font-family: var(--sans);
-      background: var(--surface-light);
+      background: var(--ivory);
       color: var(--text-main);
       font-size: 13.5px;
       -webkit-font-smoothing: antialiased;
@@ -47,620 +50,477 @@
     }
     .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
-    /* Top Scroll Progress Bar */
+    /* Top Scroll Timeline Progress Bar */
     #scrollProgress {
       position: fixed;
       top: 0;
       left: 0;
       height: 3px;
       width: 0%;
-      background: linear-gradient(90deg, var(--navy-sec), var(--accent-cyan), var(--accent-copper));
+      background: linear-gradient(90deg, var(--teal), var(--copper), #2DD4BF);
       z-index: 9999;
-      transition: width 0.08s linear;
     }
 
+    /* 3-Column Architectural Split Layout on Desktop */
     .layout {
       display: grid;
-      grid-template-columns: 292px minmax(0, 1fr);
+      grid-template-columns: 268px minmax(0, 1fr) 410px;
       min-height: 100vh;
+      align-items: start;
     }
-    @media (max-width: 1020px) { .layout { grid-template-columns: 1fr; } }
+    @media (max-width: 1280px) {
+      .layout { grid-template-columns: 252px minmax(0, 1fr) 355px; }
+    }
+    @media (max-width: 1060px) {
+      .layout { grid-template-columns: 1fr; }
+      .stage-column { position: relative !important; height: 360px !important; order: -1; }
+    }
 
-    /* Engineering Control Panel Sidebar */
+    /* Left Sidebar */
     .sidebar {
-      position: relative;
+      position: sticky;
+      top: 0;
+      min-height: 100vh;
       background:
-        linear-gradient(rgba(18, 59, 86, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(18, 59, 86, 0.025) 1px, transparent 1px),
-        linear-gradient(180deg, #FFFFFF 0%, #F1F6FB 100%);
+        linear-gradient(rgba(16, 24, 32, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16, 24, 32, 0.025) 1px, transparent 1px),
+        linear-gradient(180deg, #FAF8F3 0%, #EFECE4 100%);
       background-size: 20px 20px, 20px 20px, 100% 100%;
       border-right: 1px solid var(--border);
-      padding: 20px 16px 24px 16px;
-      box-shadow: 4px 0 24px rgba(7, 21, 37, 0.05);
+      padding: 18px 14px 22px 14px;
       display: flex;
       flex-direction: column;
     }
+    @media (max-width: 1060px) { .sidebar { position: relative; min-height: auto; } }
     .sidebar-brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 0.98rem;
+      gap: 9px;
+      font-size: 0.94rem;
       font-weight: 800;
-      color: var(--navy-deep);
-      margin: 0 0 16px 0;
-      padding-bottom: 12px;
-      border-bottom: 2px solid var(--concrete-grey);
-      letter-spacing: -0.01em;
+      color: var(--charcoal);
+      margin: 0 0 14px 0;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
     }
     .sidebar-dot {
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent-cyan), var(--navy-sec));
-      box-shadow: 0 0 0 4px rgba(0, 184, 217, 0.16);
+      background: linear-gradient(135deg, var(--teal), var(--copper));
+      box-shadow: 0 0 0 3px rgba(23, 107, 112, 0.16);
       flex-shrink: 0;
     }
     .side-box {
       background: rgba(255, 255, 255, 0.94);
       border: 1px solid var(--border);
-      border-left: 3px solid var(--navy-sec);
-      border-radius: 12px;
-      padding: 13px;
-      margin-bottom: 14px;
-      box-shadow: 0 6px 18px -6px rgba(7, 21, 37, 0.06);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-left-color 0.2s ease;
-    }
-    .side-box:hover {
-      border-left-color: var(--accent-cyan);
-      box-shadow: 0 10px 22px -8px rgba(7, 21, 37, 0.1);
+      border-left: 3px solid var(--teal);
+      border-radius: 11px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px -6px rgba(16, 24, 32, 0.08);
     }
     .side-box h3 {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       text-transform: uppercase;
       letter-spacing: 0.07em;
-      color: var(--navy-sec);
-      margin: 0 0 10px 0;
+      color: var(--teal);
+      margin: 0 0 9px 0;
       font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
-    .field { margin-bottom: 10px; }
+    .field { margin-bottom: 9px; }
     .field:last-child { margin-bottom: 0; }
-    .field label {
-      display: block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: #274059;
-      margin-bottom: 4px;
-    }
+    .field label { display: block; font-size: 0.74rem; font-weight: 600; color: var(--charcoal); margin-bottom: 3px; }
     .field input[type="number"], .field select {
       width: 100%;
-      padding: 7px 10px;
+      padding: 6px 9px;
       border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      font-size: 0.85rem;
+      border-radius: 7px;
+      font-size: 0.84rem;
       font-family: var(--mono);
       font-weight: 600;
-      background: #FBFDFF;
-      color: var(--navy-deep);
-      transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
+      background: #FFFFFF;
+      color: var(--charcoal);
+      transition: border-color 0.18s, box-shadow 0.18s;
     }
     .field input[type="number"]:focus, .field select:focus {
       outline: none;
-      border-color: var(--accent-cyan);
-      background: #FFFFFF;
-      box-shadow: 0 0 0 3px rgba(0, 184, 217, 0.16);
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(23, 107, 112, 0.14);
     }
-    .fixed-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .fixed-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .fixed-chip {
-      background: #F7FAFD;
+      background: var(--ivory);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 8px;
-      transition: border-color 0.18s;
+      border-radius: 7px;
+      padding: 6px 7px;
     }
-    .fixed-chip:hover { border-color: var(--accent-cyan); }
-    .fixed-chip span { display: block; color: var(--text-muted); font-size: 0.66rem; font-weight: 600; }
-    .fixed-chip strong { color: var(--navy-deep); font-family: var(--mono); font-size: 0.78rem; }
+    .fixed-chip span { display: block; color: var(--text-muted); font-size: 0.64rem; font-weight: 600; }
+    .fixed-chip strong { color: var(--charcoal); font-family: var(--mono); font-size: 0.76rem; }
+    .sidebar-deco { margin-top: auto; padding-top: 10px; opacity: 0.62; display: flex; justify-content: center; }
 
-    .sidebar-deco {
-      margin-top: auto;
-      padding-top: 12px;
-      opacity: 0.55;
-      display: flex;
-      justify-content: center;
-    }
-
-    /* Main Content */
-    .main { padding: 18px 26px 56px 26px; min-width: 0; }
-
-    /* First Screen 100vh */
-    .first-screen {
-      min-height: calc(100vh - 36px);
+    /* Right Sticky 3D Construction Storytelling Stage */
+    .stage-column {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 16px 16px 16px 4px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 30px;
     }
-    .hero-wrap { position: relative; }
+    .stage-shell {
+      position: relative;
+      flex: 1;
+      border-radius: 16px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 30%, rgba(23, 107, 112, 0.24), transparent 62%),
+        linear-gradient(160deg, #0D161E 0%, #101820 55%, #162833 100%);
+      border: 1px solid rgba(184, 194, 197, 0.22);
+      box-shadow: 0 20px 42px -12px rgba(16, 24, 32, 0.42);
+    }
+    #constructionCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    /* Minimalist purely visual stage progress dots (no added text) */
+    .stage-dots {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .stage-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(184, 194, 197, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transition: transform 0.25s, background 0.25s;
+    }
+    .stage-dot.active {
+      background: var(--copper);
+      transform: scale(1.45);
+      box-shadow: 0 0 8px rgba(197, 141, 82, 0.7);
+    }
 
+    /* Center Main Scrolling Content */
+    .main { padding: 16px 18px 54px 20px; min-width: 0; }
+
+    /* Hero Section */
     @keyframes gridDrift {
       0% { background-position: 0 0, 0 0, 0 0; }
-      100% { background-position: 56px 56px, 56px 56px, 0 0; }
+      100% { background-position: 48px 48px, 48px 48px, 0 0; }
     }
-    @keyframes dashDraw {
-      from { stroke-dashoffset: 320; }
-      to { stroke-dashoffset: 0; }
-    }
-    @keyframes slowFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
-    }
-    @keyframes fadeUpIn {
-      from { opacity: 0; transform: translateY(18px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Cinematic Hero with Split 3D Foundation Canvas */
     .hero {
       position: relative;
       overflow: hidden;
-      min-height: 41vh;
-      display: grid;
-      grid-template-columns: 1.35fr 0.95fr;
-      align-items: center;
-      gap: 20px;
-      background-color: var(--navy-deep);
+      background-color: var(--charcoal);
       background-image:
-        linear-gradient(rgba(0, 184, 217, 0.065) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 184, 217, 0.065) 1px, transparent 1px),
-        radial-gradient(circle at 78% 35%, rgba(0, 184, 217, 0.22), transparent 52%),
-        linear-gradient(135deg, #071525 0%, #0D2640 52%, #123B56 100%);
-      background-size: 28px 28px, 28px 28px, 100% 100%, 100% 100%;
+        linear-gradient(rgba(197, 141, 82, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(197, 141, 82, 0.06) 1px, transparent 1px),
+        radial-gradient(circle at 85% 20%, rgba(23, 107, 112, 0.35), transparent 55%),
+        linear-gradient(135deg, #101820 0%, #152734 55%, #176B70 100%);
+      background-size: 24px 24px, 24px 24px, 100% 100%, 100% 100%;
       animation: gridDrift 22s linear infinite;
       color: #FFFFFF;
-      border-radius: 18px;
-      padding: 28px 34px 56px 38px;
-      box-shadow: 0 20px 44px -12px rgba(7, 21, 37, 0.42);
-      border: 1px solid rgba(215, 227, 234, 0.14);
+      border-radius: 16px;
+      padding: 26px 26px 50px 26px;
+      box-shadow: 0 16px 36px -10px rgba(16, 24, 32, 0.35);
+      border: 1px solid rgba(184, 194, 197, 0.18);
     }
-    @media (max-width: 960px) {
-      .hero { grid-template-columns: 1fr; text-align: center; padding: 26px 22px 54px 22px; }
-      .hero-badges { justify-content: center !important; }
-    }
-
-    .hero-content { position: relative; z-index: 2; }
-    .hero-badges {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: flex-start;
-      margin-bottom: 14px;
-    }
+    .hero-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .hero-pill {
-      background: rgba(0, 184, 217, 0.14);
-      border: 1px solid rgba(0, 184, 217, 0.42);
-      color: #E0F7FA;
-      font-size: 0.72rem;
+      background: rgba(23, 107, 112, 0.32);
+      border: 1px solid rgba(184, 194, 197, 0.35);
+      color: #F5F2EB;
+      font-size: 0.7rem;
       font-weight: 700;
-      padding: 4px 12px;
+      padding: 4px 11px;
       border-radius: 999px;
       letter-spacing: 0.04em;
     }
     .hero-pill:nth-child(2) {
-      background: rgba(197, 141, 82, 0.16);
-      border-color: rgba(197, 141, 82, 0.48);
+      background: rgba(197, 141, 82, 0.24);
+      border-color: rgba(197, 141, 82, 0.55);
       color: #FDE68A;
     }
     .hero h1 {
-      margin: 0 0 12px 0;
-      font-size: clamp(1.38rem, 2.25vw, 1.98rem);
+      margin: 0 0 10px 0;
+      font-size: clamp(1.26rem, 1.85vw, 1.66rem);
       font-weight: 800;
-      line-height: 1.22;
-      letter-spacing: -0.025em;
+      line-height: 1.24;
+      letter-spacing: -0.02em;
       color: #FFFFFF;
-      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.3);
     }
     .hero p {
       margin: 0;
-      font-size: 0.92rem;
-      color: var(--concrete-grey);
-      max-width: 660px;
-      line-height: 1.55;
+      font-size: 0.88rem;
+      color: var(--concrete);
+      line-height: 1.5;
     }
 
-    .hero-3d-stage {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 230px;
-    }
-    #footing3dCanvas {
-      width: 100%;
-      max-width: 340px;
-      height: 230px;
-      display: block;
-    }
-
-    /* Overlapping 4-Card Glassmorphic Parameter Strip */
+    /* 4 Fixed Parameter Cards */
     .stats-strip {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-      max-width: 1020px;
-      margin: -38px auto 0 auto;
-      padding: 0 18px;
+      gap: 10px;
+      margin: -34px 12px 16px 12px;
       position: relative;
-      z-index: 5;
+      z-index: 4;
     }
-    @media (max-width: 840px) { .stats-strip { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 820px) { .stats-strip { grid-template-columns: repeat(2, 1fr); } }
     .stat-card {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(215, 227, 234, 0.95);
-      border-top: 3.5px solid var(--accent-cyan);
-      border-radius: 14px;
-      padding: 13px 15px;
-      box-shadow: 0 12px 28px -8px rgba(7, 21, 37, 0.14);
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
-    }
-    .stat-card:nth-child(2) { border-top-color: var(--accent-copper); }
-    .stat-card:nth-child(3) { border-top-color: var(--navy-sec); }
-    .stat-card:nth-child(4) { border-top-color: #0F766E; }
-    .stat-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 18px 34px -8px rgba(7, 21, 37, 0.2);
-    }
-    .stat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .stat-icon { width: 24px; height: 24px; flex-shrink: 0; transition: transform 0.3s ease; }
-    .stat-card:hover .stat-icon { transform: scale(1.1); }
-    .stat-lbl { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
-    .stat-val { font-family: var(--mono); font-size: 1.06rem; font-weight: 700; color: var(--navy-deep); margin-top: 4px; }
-    .stat-sub { font-size: 0.71rem; color: var(--navy-sec); font-weight: 600; margin-top: 2px; }
-
-    /* Contrasting Architectural Ivory-Concrete-Cyan Lower Stage */
-    @keyframes stageGridMove {
-      0% { background-position: 0 0, 0 0, 0 0; }
-      100% { background-position: 40px 40px, 0 0, 0 0; }
-    }
-    .input-stage {
-      position: relative;
-      overflow: hidden;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 24px 22px;
-      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
       border: 1px solid var(--border);
-      background-color: var(--surface-warm);
-      background-image:
-        radial-gradient(rgba(197, 141, 82, 0.14) 1px, transparent 1px),
-        radial-gradient(circle at 14% 25%, rgba(197, 141, 82, 0.12), transparent 44%),
-        linear-gradient(135deg, #FAF6EE 0%, #F5F8FC 50%, #E7F3FA 100%);
-      background-size: 24px 24px, 100% 100%, 100% 100%;
-      animation: stageGridMove 24s linear infinite;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 28px -10px rgba(7, 21, 37, 0.08);
+      border-top: 3px solid var(--teal);
+      border-radius: 12px;
+      padding: 10px 11px;
+      box-shadow: 0 8px 20px -6px rgba(16, 24, 32, 0.12);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .stage-svg-left, .stage-svg-right {
-      position: absolute;
-      bottom: 12px;
-      width: 195px;
-      opacity: 0.42;
-      pointer-events: none;
-      animation: slowFloat 7s ease-in-out infinite;
-    }
-    .stage-svg-left { left: 18px; }
-    .stage-svg-right { right: 18px; animation-delay: 2s; }
-    @media (max-width: 1150px) { .stage-svg-left, .stage-svg-right { display: none; } }
+    .stat-card:nth-child(2) { border-top-color: var(--copper); }
+    .stat-card:nth-child(3) { border-top-color: var(--charcoal); }
+    .stat-card:nth-child(4) { border-top-color: var(--soil); }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px -6px rgba(16, 24, 32, 0.18); }
+    .stat-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .stat-icon { width: 19px; height: 19px; flex-shrink: 0; }
+    .stat-lbl { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+    .stat-val { font-family: var(--mono); font-size: 0.94rem; font-weight: 700; color: var(--charcoal); margin-top: 4px; }
+    .stat-sub { font-size: 0.66rem; color: var(--teal); font-weight: 600; margin-top: 2px; }
 
-    .bp-line {
-      stroke-dasharray: 320;
-      animation: dashDraw 2.2s ease-out both;
-    }
-
-    .input-card {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      max-width: 740px;
-      background:
-        radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(0, 184, 217, 0.08), transparent 70%),
-        rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border-strong);
-      border-top: 4px solid var(--accent-copper);
-      border-radius: 16px;
-      padding: 24px 28px;
-      box-shadow: 0 16px 36px -10px rgba(7, 21, 37, 0.12);
-      animation: fadeUpIn 0.6s ease-out both;
+    /* Configure Loading & Geometry Card */
+    .input-stage {
+      background: linear-gradient(135deg, #FFFFFF 0%, #F9F6EE 100%);
+      border: 1px solid var(--border);
+      border-top: 3.5px solid var(--copper);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 26px -8px rgba(16, 24, 32, 0.09);
     }
     .input-card-title {
-      font-size: 1rem;
+      font-size: 0.94rem;
       font-weight: 800;
-      color: var(--navy-deep);
-      margin: 0 0 16px 0;
+      color: var(--charcoal);
+      margin: 0 0 14px 0;
       text-align: center;
-      letter-spacing: -0.01em;
     }
-    .input-card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    @media (max-width: 700px) { .input-card-grid { grid-template-columns: 1fr; } }
-    .eng-field label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--navy-sec);
-      margin-bottom: 6px;
-    }
+    .input-card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 680px) { .input-card-grid { grid-template-columns: 1fr; } }
+    .eng-field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--teal); margin-bottom: 5px; }
     .eng-input-wrap {
       display: flex;
       align-items: center;
       border: 1.5px solid var(--border-strong);
-      border-radius: 10px;
-      background: #F8FBFE;
+      border-radius: 9px;
+      background: #FFFFFF;
       overflow: hidden;
-      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      transition: border-color 0.18s, box-shadow 0.18s;
     }
     .eng-input-wrap:focus-within {
-      border-color: var(--accent-cyan);
-      box-shadow: 0 0 0 4px rgba(0, 184, 217, 0.15);
-      background: #FFFFFF;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(23, 107, 112, 0.15);
     }
     .eng-input-wrap input {
       border: none;
       background: transparent;
       width: 100%;
-      padding: 11px 13px;
+      padding: 9px 11px;
       font-family: var(--mono);
-      font-size: 1.08rem;
+      font-size: 1.02rem;
       font-weight: 700;
-      color: var(--navy-deep);
+      color: var(--charcoal);
       outline: none;
     }
     .unit-badge {
-      background: linear-gradient(180deg, #E8F0F7, #DCE7F2);
-      color: var(--navy-sec);
+      background: var(--ivory);
+      color: var(--charcoal);
       font-family: var(--mono);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
-      padding: 11px 13px;
+      padding: 9px 11px;
       border-left: 1px solid var(--border-strong);
     }
-    .range-hint {
-      font-size: 0.73rem;
-      color: var(--text-muted);
-      margin-top: 5px;
-      font-family: var(--mono);
-    }
+    .range-hint { font-size: 0.71rem; color: var(--text-muted); margin-top: 4px; font-family: var(--mono); }
 
-    /* 3-Step Flow & Scroll Pill */
     .flow-strip {
-      position: relative;
-      z-index: 2;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
-      margin-top: 16px;
-      font-size: 0.78rem;
+      margin-top: 14px;
+      font-size: 0.75rem;
       font-weight: 600;
-      color: var(--navy-sec);
+      color: var(--charcoal);
     }
     .flow-step {
-      background: rgba(255, 255, 255, 0.9);
-      border: 1px solid var(--border-strong);
-      padding: 5px 13px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      padding: 4px 11px;
       border-radius: 999px;
-      box-shadow: 0 3px 8px rgba(7, 21, 37, 0.05);
     }
-    .flow-arrow { color: var(--accent-copper); font-weight: 800; }
-
-    @keyframes floatDown {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(5px); }
-    }
+    .flow-arrow { color: var(--copper); font-weight: 800; }
+    .scroll-pill-wrap { text-align: center; margin-top: 10px; }
     .scroll-pill {
-      position: relative;
-      z-index: 2;
-      margin-top: 13px;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: var(--navy-deep);
-      border: 1px solid rgba(0, 184, 217, 0.45);
-      color: #E0F7FA;
-      padding: 7px 16px;
+      background: var(--charcoal);
+      border: 1px solid rgba(197, 141, 82, 0.45);
+      color: var(--ivory);
+      padding: 6px 14px;
       border-radius: 999px;
-      font-size: 0.77rem;
+      font-size: 0.74rem;
       font-weight: 700;
       text-decoration: none;
-      cursor: pointer;
-      box-shadow: 0 6px 16px rgba(7, 21, 37, 0.16);
-      animation: floatDown 2.2s ease-in-out infinite;
-      transition: background 0.2s;
     }
-    .scroll-pill:hover { background: var(--navy-sec); }
+    .scroll-pill:hover { background: var(--teal); }
 
-    /* Buttons & Tabs */
+    /* Tabs & Buttons */
     .btn {
-      background: linear-gradient(135deg, var(--navy-deep), var(--navy-sec));
+      background: linear-gradient(135deg, var(--charcoal), var(--teal));
       color: #FFFFFF;
-      border: 1px solid rgba(0, 184, 217, 0.35);
-      border-radius: 10px;
-      padding: 10px 18px;
-      font-size: 0.85rem;
+      border: 1px solid rgba(197, 141, 82, 0.4);
+      border-radius: 9px;
+      padding: 9px 16px;
+      font-size: 0.83rem;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
     }
-    .btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px -4px rgba(7, 21, 37, 0.25);
-    }
-    .btn-outline {
-      background: #FFFFFF;
-      color: var(--navy-sec);
-      border: 1.5px solid var(--border-strong);
-    }
-    .btn-outline:hover { background: #F1F6FB; }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px -4px rgba(16, 24, 32, 0.25); }
+    .btn-outline { background: #FFFFFF; color: var(--charcoal); border: 1.5px solid var(--border-strong); }
+    .btn-outline:hover { background: var(--ivory); }
 
     .tabs {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
       border-bottom: 2px solid var(--border);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .tab-btn {
       background: transparent;
       border: none;
-      padding: 10px 15px;
-      font-size: 0.84rem;
+      padding: 8px 12px;
+      font-size: 0.8rem;
       font-weight: 600;
       color: var(--text-muted);
       cursor: pointer;
       border-bottom: 3px solid transparent;
       margin-bottom: -2px;
-      transition: color 0.18s, background 0.18s;
     }
     .tab-btn.active {
-      color: var(--navy-deep);
-      border-bottom-color: var(--accent-cyan);
+      color: var(--charcoal);
+      border-bottom-color: var(--teal);
       background: #FFFFFF;
       border-radius: 8px 8px 0 0;
     }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* Scroll Reveal */
-    .reveal {
-      opacity: 0;
-      transform: translateY(22px);
-      transition: opacity 0.55s ease-out, transform 0.55s ease-out;
-    }
-    .reveal.visible { opacity: 1; transform: translateY(0); }
-
+    /* ML Cards */
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 15px;
-      margin-bottom: 20px;
+      gap: 12px;
+      margin-bottom: 18px;
     }
-    @media (max-width: 1180px) { .cards-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 1320px) { .cards-grid { grid-template-columns: 1fr; } }
 
     .algo-card {
       display: flex;
       flex-direction: column;
       background: #FFFFFF;
       border: 1px solid var(--border);
-      border-top: 3.5px solid var(--navy-sec);
-      border-radius: 14px;
-      padding: 14px 14px;
-      box-shadow: 0 6px 20px -6px rgba(7, 21, 37, 0.08);
-      opacity: 0;
-      transform: translateY(22px);
-      transition: opacity 0.5s ease-out, transform 0.5s ease-out, box-shadow 0.2s ease;
+      border-top: 3.5px solid var(--teal);
+      border-radius: 13px;
+      padding: 13px 13px;
+      box-shadow: 0 6px 18px -6px rgba(16, 24, 32, 0.08);
     }
-    .algo-card .card-head { min-height: 38px; }
-    .algo-card .footer-note { margin-top: auto; padding-top: 8px; }
-    .algo-card table th, .algo-card table td { padding: 4.5px 5px; font-size: 0.7rem; white-space: normal; }
-    .algo-card:hover { box-shadow: 0 12px 28px -8px rgba(7, 21, 37, 0.14); }
-    .cards-grid.visible .algo-card { opacity: 1; transform: translateY(0); }
-    .cards-grid.visible .algo-card:nth-child(1) { transition-delay: 0s; border-top-color: var(--accent-cyan); }
-    .cards-grid.visible .algo-card:nth-child(2) { transition-delay: 0.1s; border-top-color: #0F766E; }
-    .cards-grid.visible .algo-card:nth-child(3) { transition-delay: 0.2s; border-top-color: var(--accent-copper); }
-
     .algo-card.best {
-      border: 2px solid var(--navy-sec);
-      border-top: 4px solid var(--accent-cyan);
-      box-shadow: 0 14px 30px -8px rgba(18, 59, 86, 0.2);
+      border: 2px solid var(--teal);
+      border-top: 4px solid var(--copper);
+      box-shadow: 0 12px 26px -8px rgba(23, 107, 112, 0.22);
     }
-    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; gap: 6px; }
-    .card-title-wrap { display: flex; align-items: center; gap: 7px; }
-    .algo-emblem { width: 20px; height: 20px; flex-shrink: 0; }
-    .card-title { font-size: 0.92rem; font-weight: 700; color: var(--navy-deep); }
-    .badge { font-size: 0.67rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; min-height: 36px; }
+    .card-title-wrap { display: flex; align-items: center; gap: 6px; }
+    .algo-emblem { width: 18px; height: 18px; flex-shrink: 0; }
+    .card-title { font-size: 0.88rem; font-weight: 700; color: var(--charcoal); }
+    .badge { font-size: 0.64rem; font-weight: 700; padding: 3px 7px; border-radius: 999px; white-space: nowrap; }
     .badge-safe { background: var(--green-bg); color: var(--green-tx); }
     .badge-unsafe { background: var(--red-bg); color: var(--red-tx); }
-    .badge-best { background: #E0F7FA; color: var(--navy-sec); border: 1px solid rgba(0, 184, 217, 0.35); }
+    .badge-best { background: #FEF3C7; color: #92400E; border: 1px solid rgba(197, 141, 82, 0.45); }
 
     .dim-bar {
-      background: linear-gradient(90deg, #F1F6FB, #E8F4FA);
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      padding: 6px 8px;
+      background: var(--ivory);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 7px;
       font-family: var(--mono);
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      color: var(--navy-deep);
-      margin-bottom: 9px;
+      color: var(--charcoal);
+      margin-bottom: 8px;
       text-align: center;
     }
-    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 9px; }
-    .kpi { background: #F8FBFE; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; }
-    .kpi-label { font-size: 0.66rem; color: var(--text-muted); font-weight: 600; }
-    .kpi-val { font-family: var(--mono); font-size: 0.86rem; font-weight: 700; color: var(--navy-deep); margin-top: 2px; }
-    .kpi-sub { font-family: var(--mono); font-size: 0.65rem; color: #0F766E; font-weight: 600; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 8px; }
+    .kpi { background: #FAF9F6; border: 1px solid var(--border); border-radius: 7px; padding: 5px 6px; }
+    .kpi-label { font-size: 0.63rem; color: var(--text-muted); font-weight: 600; }
+    .kpi-val { font-family: var(--mono); font-size: 0.82rem; font-weight: 700; color: var(--charcoal); margin-top: 2px; }
+    .kpi-sub { font-family: var(--mono); font-size: 0.62rem; color: var(--teal); font-weight: 600; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.75rem; background: #FFFFFF; }
-    th { background: var(--navy-deep); color: #FFFFFF; padding: 7px 8px; text-align: left; font-weight: 600; white-space: nowrap; }
-    td { padding: 5.5px 8px; border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: 0.73rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.72rem; background: #FFFFFF; }
+    th { background: var(--charcoal); color: #FFFFFF; padding: 6px 6px; text-align: left; font-weight: 600; }
+    td { padding: 5px 6px; border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: 0.7rem; }
     td:first-child { font-family: var(--sans); }
-    tr:nth-child(even) td { background: #F8FBFE; }
+    tr:nth-child(even) td { background: #FAF9F6; }
+    .algo-card table th, .algo-card table td { padding: 4.5px 5px; font-size: 0.68rem; white-space: normal; }
+    .algo-card .footer-note { margin-top: auto; padding-top: 8px; }
 
     .panel-box {
       background: #FFFFFF;
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 18px;
-      box-shadow: 0 6px 20px -6px rgba(7, 21, 37, 0.06);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 18px -6px rgba(16, 24, 32, 0.06);
     }
-    .panel-box h3 { margin: 0 0 12px 0; font-size: 0.98rem; color: var(--navy-deep); font-weight: 700; }
+    .panel-box h3 { margin: 0 0 10px 0; font-size: 0.94rem; color: var(--charcoal); font-weight: 700; }
 
-    .chart-grow {
-      transform-origin: bottom;
-      transform: scaleY(0.92);
-      opacity: 0;
-      transition: transform 0.6s ease-out, opacity 0.55s ease-out;
-    }
-    .panel-box.visible .chart-grow { transform: scaleY(1); opacity: 1; }
-
-    .svg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: center; }
-    @media (max-width: 900px) { .svg-grid { grid-template-columns: 1fr; } }
-    .charts-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
-    @media (max-width: 900px) { .charts-2col { grid-template-columns: 1fr; } }
-    .charts-3col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
-    @media (max-width: 1020px) { .charts-3col { grid-template-columns: 1fr; } }
-    .table-scroll { overflow-x: auto; max-height: 420px; border: 1px solid var(--border); border-radius: 8px; }
-    .footer-note { font-size: 0.74rem; color: var(--text-muted); margin-top: 8px; }
+    .svg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center; }
+    @media (max-width: 820px) { .svg-grid { grid-template-columns: 1fr; } }
+    .charts-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    @media (max-width: 820px) { .charts-2col { grid-template-columns: 1fr; } }
+    .charts-3col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+    @media (max-width: 900px) { .charts-3col { grid-template-columns: 1fr; } }
+    .table-scroll { overflow-x: auto; max-height: 400px; border: 1px solid var(--border); border-radius: 8px; }
+    .footer-note { font-size: 0.72rem; color: var(--text-muted); margin-top: 7px; }
     .pill-info {
-      background: #E0F7FA;
-      border: 1px solid rgba(0, 184, 217, 0.35);
-      color: var(--navy-deep);
+      background: #EDF6F6;
+      border: 1px solid rgba(23, 107, 112, 0.32);
+      color: var(--charcoal);
       border-radius: 8px;
       padding: 8px 12px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       font-family: var(--mono);
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
     }
     @media print {
-      .sidebar, .tabs, .no-print, #scrollProgress { display: none !important; }
+      .sidebar, .stage-column, .tabs, .no-print, #scrollProgress { display: none !important; }
       .layout { grid-template-columns: 1fr; }
     }
   </style>
@@ -668,6 +528,7 @@
 <body>
 <div id="scrollProgress"></div>
 <div class="layout">
+  <!-- LEFT SIDEBAR -->
   <aside class="sidebar">
     <div class="sidebar-brand"><span class="sidebar-dot"></span>Solver &amp; Cost Settings</div>
 
@@ -702,124 +563,90 @@
     </div>
 
     <div class="sidebar-deco" aria-hidden="true">
-      <svg width="180" height="72" viewBox="0 0 180 72" fill="none">
-        <path d="M12 22 L32 22 L32 62 L148 62 L148 22 L168 22" stroke="#123B56" stroke-width="1.3" stroke-dasharray="3 3"/>
-        <rect x="44" y="42" width="92" height="16" rx="2" fill="#D7E3EA" stroke="#123B56" stroke-width="1.3"/>
-        <rect x="78" y="14" width="24" height="28" fill="#E2ECF2" stroke="#123B56" stroke-width="1.3"/>
-        <line x1="50" y1="53" x2="130" y2="53" stroke="#C58D52" stroke-width="2"/>
+      <svg width="175" height="68" viewBox="0 0 180 72" fill="none">
+        <path d="M12 22 L32 22 L32 62 L148 62 L148 22 L168 22" stroke="#927252" stroke-width="1.4" stroke-dasharray="3 3"/>
+        <rect x="44" y="42" width="92" height="16" rx="2" fill="#B8C2C5" stroke="#101820" stroke-width="1.2"/>
+        <rect x="78" y="14" width="24" height="28" fill="#D5DCDF" stroke="#101820" stroke-width="1.2"/>
+        <line x1="50" y1="53" x2="130" y2="53" stroke="#C58D52" stroke-width="2.2"/>
       </svg>
     </div>
   </aside>
 
+  <!-- CENTER SCROLLING RESEARCH APPLICATION -->
   <main class="main">
-    <div class="first-screen">
-      <div class="hero-wrap">
-        <div class="hero">
-          <div class="hero-content">
-            <div class="hero-badges">
-              <span class="hero-pill">IS 456:2000</span>
-              <span class="hero-pill">ML Powered</span>
-              <span class="hero-pill">Limit State Design</span>
-            </div>
-            <h1>Optimization of Reinforced Concrete Concentric Square Footing Under Axial Loading Condition Using Machine Learning Techniques</h1>
-            <p>Intelligent structural analysis &amp; comparative evaluation of ANN, Random Forest, and Decision Tree models against conventional IS 456:2000 footing design.</p>
-          </div>
-          <div class="hero-3d-stage" aria-hidden="true">
-            <canvas id="footing3dCanvas" width="340" height="230"></canvas>
-          </div>
-        </div>
+    <div class="hero" data-stage="0">
+      <div class="hero-badges">
+        <span class="hero-pill">IS 456:2000</span>
+        <span class="hero-pill">ML Powered</span>
+        <span class="hero-pill">Limit State Design</span>
+      </div>
+      <h1>Optimization of Reinforced Concrete Concentric Square Footing Under Axial Loading Condition Using Machine Learning Techniques</h1>
+      <p>Intelligent structural analysis &amp; comparative evaluation of ANN, Random Forest, and Decision Tree models against conventional IS 456:2000 footing design.</p>
+    </div>
 
-        <div class="stats-strip">
-          <div class="stat-card">
-            <div class="stat-head">
-              <div class="stat-lbl">Safe Bearing Capacity</div>
-              <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="#00B8D9" stroke-width="1.8"><path d="M3 16h18M4 20h16M12 3v10m-4-4l4 4 4-4"/></svg>
-            </div>
-            <div class="stat-val">200 kN/m²</div>
-            <div class="stat-sub">Fixed Soil Stratum</div>
+    <div class="stats-strip" data-stage="1">
+      <div class="stat-card">
+        <div class="stat-head">
+          <div class="stat-lbl">Safe Bearing Capacity</div>
+          <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="#176B70" stroke-width="1.8"><path d="M3 16h18M4 20h16M12 3v10m-4-4l4 4 4-4"/></svg>
+        </div>
+        <div class="stat-val">200 kN/m²</div>
+        <div class="stat-sub">Fixed Soil Stratum</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-head">
+          <div class="stat-lbl">Concrete Grade</div>
+          <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="#C58D52" stroke-width="1.8"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/></svg>
+        </div>
+        <div class="stat-val">M25 (25 MPa)</div>
+        <div class="stat-sub">IS 456:2000</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-head">
+          <div class="stat-lbl">Steel Grade</div>
+          <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="#101820" stroke-width="1.8"><path d="M4 8h16M4 16h16M8 4v16M16 4v16"/></svg>
+        </div>
+        <div class="stat-val">Fe 500</div>
+        <div class="stat-sub">HYSD Reinforcement</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-head">
+          <div class="stat-lbl">Clear Cover</div>
+          <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="#927252" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="8" y="8" width="8" height="8" stroke-dasharray="2 2"/></svg>
+        </div>
+        <div class="stat-val">30 mm</div>
+        <div class="stat-sub">Soil-Face Cover</div>
+      </div>
+    </div>
+
+    <div class="input-stage" data-stage="2">
+      <h2 class="input-card-title">Configure Loading &amp; Geometry</h2>
+      <div class="input-card-grid">
+        <div class="eng-field">
+          <label for="axialLoad">Axial Service Load P</label>
+          <div class="eng-input-wrap">
+            <input id="axialLoad" type="number" min="500" max="2500" step="50" value="1200" />
+            <span class="unit-badge">kN</span>
           </div>
-          <div class="stat-card">
-            <div class="stat-head">
-              <div class="stat-lbl">Concrete Grade</div>
-              <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="#C58D52" stroke-width="1.8"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
-            </div>
-            <div class="stat-val">M25 (25 MPa)</div>
-            <div class="stat-sub">IS 456:2000</div>
+          <div class="range-hint">Supported Range: 500 – 2500 kN</div>
+        </div>
+        <div class="eng-field">
+          <label for="colWidth">Square Column Size bc</label>
+          <div class="eng-input-wrap">
+            <input id="colWidth" type="number" min="230" max="600" step="10" value="400" />
+            <span class="unit-badge">mm</span>
           </div>
-          <div class="stat-card">
-            <div class="stat-head">
-              <div class="stat-lbl">Steel Grade</div>
-              <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="#123B56" stroke-width="1.8"><path d="M4 8h16M4 16h16M8 4v16M16 4v16"/></svg>
-            </div>
-            <div class="stat-val">Fe 500</div>
-            <div class="stat-sub">HYSD Reinforcement</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-head">
-              <div class="stat-lbl">Clear Cover</div>
-              <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="8" y="8" width="8" height="8" stroke-dasharray="2 2"/></svg>
-            </div>
-            <div class="stat-val">30 mm</div>
-            <div class="stat-sub">Soil-Face Cover</div>
-          </div>
+          <div class="range-hint">Supported Range: 230 – 600 mm</div>
         </div>
       </div>
-
-      <div class="input-stage" id="inputStage">
-        <!-- Left Animated Excavation & Concrete Footing Cross-Section -->
-        <svg class="stage-svg-left" viewBox="0 0 190 145" fill="none" aria-hidden="true">
-          <path class="bp-line" d="M10 48 L34 48 L34 122 L156 122 L156 48 L180 48" stroke="#C58D52" stroke-width="2" stroke-dasharray="5 3"/>
-          <path d="M12 128 L178 128" stroke="#123B56" stroke-width="1.4" stroke-opacity="0.5"/>
-          <rect x="44" y="86" width="102" height="29" rx="2" fill="rgba(18,59,86,0.12)" stroke="#123B56" stroke-width="1.8"/>
-          <rect x="80" y="34" width="30" height="52" fill="rgba(18,59,86,0.16)" stroke="#123B56" stroke-width="1.8"/>
-          <line x1="50" y1="107" x2="140" y2="107" stroke="#C58D52" stroke-width="2.6"/>
-          <line x1="95" y1="6" x2="95" y2="28" stroke="#00B8D9" stroke-width="2.5"/>
-          <polygon points="89,24 101,24 95,32" fill="#00B8D9"/>
-        </svg>
-        <!-- Right Animated Concentric Square Footing Plan & Rebar Mesh -->
-        <svg class="stage-svg-right" viewBox="0 0 170 145" fill="none" aria-hidden="true">
-          <rect class="bp-line" x="22" y="14" width="126" height="116" rx="4" fill="rgba(0,184,217,0.08)" stroke="#123B56" stroke-width="1.8"/>
-          <line x1="32" y1="37" x2="138" y2="37" stroke="#00B8D9" stroke-opacity="0.5"/>
-          <line x1="32" y1="60" x2="138" y2="60" stroke="#00B8D9" stroke-opacity="0.5"/>
-          <line x1="32" y1="83" x2="138" y2="83" stroke="#00B8D9" stroke-opacity="0.5"/>
-          <line x1="32" y1="106" x2="138" y2="106" stroke="#00B8D9" stroke-opacity="0.5"/>
-          <line x1="50" y1="22" x2="50" y2="122" stroke="#00B8D9" stroke-opacity="0.5"/>
-          <line x1="85" y1="22" x2="85" y2="122" stroke="#00B8D9" stroke-opacity="0.5"/>
-          <line x1="120" y1="22" x2="120" y2="122" stroke="#00B8D9" stroke-opacity="0.5"/>
-          <rect x="48" y="36" width="74" height="72" stroke="#C58D52" stroke-width="1.8" stroke-dasharray="5 3"/>
-          <rect x="69" y="57" width="32" height="30" fill="rgba(18,59,86,0.22)" stroke="#123B56" stroke-width="1.8"/>
-        </svg>
-
-        <div class="input-card" id="inputCard">
-          <h2 class="input-card-title">Configure Loading &amp; Geometry</h2>
-          <div class="input-card-grid">
-            <div class="eng-field">
-              <label for="axialLoad">Axial Service Load P</label>
-              <div class="eng-input-wrap">
-                <input id="axialLoad" type="number" min="500" max="2500" step="50" value="1200" />
-                <span class="unit-badge">kN</span>
-              </div>
-              <div class="range-hint">Supported Range: 500 – 2500 kN</div>
-            </div>
-            <div class="eng-field">
-              <label for="colWidth">Square Column Size bc</label>
-              <div class="eng-input-wrap">
-                <input id="colWidth" type="number" min="230" max="600" step="10" value="400" />
-                <span class="unit-badge">mm</span>
-              </div>
-              <div class="range-hint">Supported Range: 230 – 600 mm</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="flow-strip">
-          <span class="flow-step">1. Input</span>
-          <span class="flow-arrow">→</span>
-          <span class="flow-step">2. Compare ML</span>
-          <span class="flow-arrow">→</span>
-          <span class="flow-step">3. View IS 456 &amp; Plan</span>
-        </div>
-
+      <div class="flow-strip">
+        <span class="flow-step">1. Input</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">2. Compare ML</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-step">3. View IS 456 &amp; Plan</span>
+      </div>
+      <div class="scroll-pill-wrap">
         <a class="scroll-pill" href="#resultsStart">Scroll down for live results &amp; verification ↓</a>
       </div>
     </div>
@@ -833,21 +660,21 @@
 
     <!-- TAB 1 -->
     <section id="tab1" class="tab-panel active">
-      <h3 class="reveal" style="color:var(--navy-deep); margin:0 0 12px 0; font-size:1.02rem; font-weight:700;">1. Three-Algorithm Prediction &amp; Automatic IS 456:2000 Evaluation</h3>
-      <div class="cards-grid reveal" id="algoCards">Loading ML predictions...</div>
+      <h3 style="color:var(--charcoal); margin:0 0 10px 0; font-size:0.98rem; font-weight:700;">1. Three-Algorithm Prediction &amp; Automatic IS 456:2000 Evaluation</h3>
+      <div class="cards-grid" id="algoCards">Loading ML predictions...</div>
 
-      <div class="panel-box reveal" id="baselineSection">
+      <div class="panel-box" id="baselineSection">
         <h3>2. Baseline Comparison: Conventional Manual Design vs. Exact IS 456 Optimizer vs. ML Models</h3>
         <div class="table-scroll">
           <table id="baselineTable"></table>
         </div>
-        <div class="charts-2col chart-grow">
+        <div class="charts-2col">
           <div><canvas id="costCompareChart"></canvas></div>
           <div><canvas id="matCompareChart"></canvas></div>
         </div>
       </div>
 
-      <div class="panel-box reveal" id="diagramSection">
+      <div class="panel-box" id="diagramSection">
         <h3 id="svgTitle">3. Optimized Square Footing Plan &amp; Cross-Section (IS 456:2000)</h3>
         <div class="svg-grid">
           <div id="svgPlan"></div>
@@ -855,8 +682,8 @@
         </div>
       </div>
 
-      <div class="no-print reveal" style="display:flex; justify-content:center; margin-top:20px;">
-        <button class="btn" id="dlPdfBtn" style="padding:12px 26px; font-size:0.92rem;">Download PDF Design Report</button>
+      <div class="no-print" style="display:flex; justify-content:center; margin-top:16px;">
+        <button class="btn" id="dlPdfBtn" style="padding:11px 24px; font-size:0.9rem;">Download PDF Design Report</button>
       </div>
     </section>
 
@@ -877,7 +704,7 @@
       <div class="panel-box">
         <h3>Actual vs. Predicted Parity Plots &amp; Feature Importance</h3>
         <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px; flex-wrap:wrap;">
-          <label for="parityTarget" style="font-weight:700; color:var(--navy-deep);">Select Target Variable:</label>
+          <label for="parityTarget" style="font-weight:700; color:var(--charcoal);">Select Target Variable:</label>
           <select id="parityTarget" style="padding:5px 10px; border:1px solid var(--border-strong); border-radius:6px; font-family:var(--mono);">
             <option value="opt_cost_inr" selected>opt_cost_inr (Total Cost INR)</option>
             <option value="opt_width_m">opt_width_m (Footing Width m)</option>
@@ -892,7 +719,7 @@
           <div><canvas id="parityRf"></canvas></div>
           <div><canvas id="parityDt"></canvas></div>
         </div>
-        <div class="charts-2col" style="margin-top:16px;">
+        <div class="charts-2col" style="margin-top:14px;">
           <div><canvas id="fiRfChart"></canvas></div>
           <div><canvas id="fiDtChart"></canvas></div>
         </div>
@@ -943,162 +770,449 @@
       </div>
     </section>
   </main>
+
+  <!-- RIGHT STICKY 3D SCROLL-DRIVEN CONSTRUCTION SCENE -->
+  <aside class="stage-column" aria-hidden="true">
+    <div class="stage-shell" id="stageShell">
+      <canvas id="constructionCanvas"></canvas>
+      <div class="stage-dots" id="stageDots">
+        <span class="stage-dot active"></span>
+        <span class="stage-dot"></span>
+        <span class="stage-dot"></span>
+        <span class="stage-dot"></span>
+        <span class="stage-dot"></span>
+        <span class="stage-dot"></span>
+        <span class="stage-dot"></span>
+        <span class="stage-dot"></span>
+      </div>
+    </div>
+  </aside>
 </div>
 
 <script>
   const $ = (id) => document.getElementById(id);
   let charts = {}, lastBatchRows = [], lastDesignData = null;
 
-  // Pointer-responsive spotlight on inputCard
-  const inputCardEl = $('inputCard');
-  if (inputCardEl) {
-    inputCardEl.addEventListener('pointermove', (e) => {
-      const r = inputCardEl.getBoundingClientRect();
-      inputCardEl.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-      inputCardEl.style.setProperty('--my', (e.clientY - r.top) + 'px');
-    });
-  }
-
-  // Procedural 3D Isometric Reinforced Concrete Square Footing (Exploded-View Loop)
-  (function init3DFooting() {
-    const canvas = $('footing3dCanvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+  // =========================================================================
+  // SCROLL-DRIVEN 8-STAGE 3D CONSTRUCTION ENGINE (Three.js + 2D Fallback)
+  // =========================================================================
+  (function initConstructionStory() {
+    const canvas = $('constructionCanvas');
+    const shell = $('stageShell');
+    const dots = Array.from(document.querySelectorAll('#stageDots .stage-dot'));
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let angle = 0.62, pointerTilt = 0, t = 0, visible = true, rafId = null;
 
-    canvas.addEventListener('pointermove', (e) => {
-      const rect = canvas.getBoundingClientRect();
-      pointerTilt = ((e.clientX - rect.left) / rect.width - 0.5) * 0.35;
+    let targetProgress = 0;
+    let smoothProgress = 0;
+    let pointerX = 0, pointerY = 0;
+    let visible = true;
+
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+    function smoothstep(a, b, x) {
+      const t = clamp01((x - a) / (b - a));
+      return t * t * (3 - 2 * t);
+    }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    function updateScrollTarget() {
+      const h = document.documentElement;
+      const maxS = Math.max(1, h.scrollHeight - window.innerHeight);
+      targetProgress = clamp01(window.scrollY / maxS);
+      $('scrollProgress').style.width = (targetProgress * 100) + '%';
+      const activeIdx = Math.min(7, Math.floor(targetProgress * 8));
+      dots.forEach((d, idx) => d.classList.toggle('active', idx === activeIdx));
+    }
+    window.addEventListener('scroll', updateScrollTarget, { passive: true });
+    window.addEventListener('resize', updateScrollTarget, { passive: true });
+
+    shell.addEventListener('pointermove', (e) => {
+      const r = shell.getBoundingClientRect();
+      pointerX = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      pointerY = ((e.clientY - r.top) / r.height - 0.5) * 2;
     });
 
     const visObs = new IntersectionObserver((entries) => {
       visible = entries[0].isIntersecting;
-      if (visible && !rafId && !reducedMotion) rafId = requestAnimationFrame(loop);
     }, { threshold: 0.05 });
-    visObs.observe(canvas);
+    visObs.observe(shell);
 
-    function proj(x, y, z, yaw) {
-      const ca = Math.cos(yaw), sa = Math.sin(yaw);
-      const rx = x * ca - z * sa;
-      const rz = x * sa + z * ca;
-      const pitch = 0.52;
-      const sx = 170 + rx;
-      const sy = 148 + rz * Math.sin(pitch) - y;
-      return [sx, sy, rz];
+    // Check Three.js availability & WebGL support
+    let useThree = typeof THREE !== 'undefined';
+    let renderer = null;
+    if (useThree) {
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      } catch (e) {
+        useThree = false;
+      }
     }
 
-    function drawBox(cx, y0, h, w, d, yaw, fillTop, fillLeft, fillRight, stroke) {
-      const hw = w / 2, hd = d / 2;
-      const pts = [
-        proj(cx - hw, y0, -hd, yaw), proj(cx + hw, y0, -hd, yaw),
-        proj(cx + hw, y0, hd, yaw), proj(cx - hw, y0, hd, yaw),
-        proj(cx - hw, y0 + h, -hd, yaw), proj(cx + hw, y0 + h, -hd, yaw),
-        proj(cx + hw, y0 + h, hd, yaw), proj(cx - hw, y0 + h, hd, yaw),
-      ];
-      function poly(idxs, fill) {
-        ctx.beginPath();
-        ctx.moveTo(pts[idxs[0]][0], pts[idxs[0]][1]);
-        for (let i = 1; i < idxs.length; i++) ctx.lineTo(pts[idxs[i]][0], pts[idxs[i]][1]);
-        ctx.closePath();
-        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-        ctx.strokeStyle = stroke; ctx.lineWidth = 1.1; ctx.stroke();
+    if (useThree && renderer) {
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+      camera.position.set(6.2, 5.2, 6.8);
+
+      // Lighting
+      scene.add(new THREE.AmbientLight(0xdbeafe, 0.72));
+      const sun = new THREE.DirectionalLight(0xfff6e5, 1.15);
+      sun.position.set(6, 10, 5);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(1024, 1024);
+      scene.add(sun);
+      const rim = new THREE.DirectionalLight(0x2dd4bf, 0.45);
+      rim.position.set(-6, 4, -5);
+      scene.add(rim);
+
+      // Architectural Grid & Ground Group
+      const gridHelper = new THREE.GridHelper(10, 20, 0x176B70, 0x1e3342);
+      gridHelper.position.y = -0.02;
+      scene.add(gridHelper);
+
+      // 4 Surrounding Soil Quadrants (leave 3.4x3.4 pit cutout in center)
+      const soilTopMat = new THREE.MeshStandardMaterial({ color: 0x927252, roughness: 0.92, transparent: true, opacity: 1 });
+      const soilSubMat = new THREE.MeshStandardMaterial({ color: 0x6b5038, roughness: 0.95, transparent: true, opacity: 1 });
+      const soilGroup = new THREE.Group();
+      const pitHalf = 1.65, outer = 3.6;
+      const stripLen = outer * 2, sideW = outer - pitHalf;
+      function makeSoilBlock(w, d, x, z) {
+        const g = new THREE.Group();
+        const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.45, d), soilTopMat);
+        top.position.set(x, -0.225, z); top.receiveShadow = true;
+        const sub = new THREE.Mesh(new THREE.BoxGeometry(w, 0.85, d), soilSubMat);
+        sub.position.set(x, -0.875, z);
+        g.add(top, sub);
+        return g;
       }
-      // Draw front-most vertical faces based on yaw
-      const faces = [
-        { idxs: [0, 1, 5, 4], z: (pts[0][2] + pts[1][2]) / 2, col: fillLeft },
-        { idxs: [1, 2, 6, 5], z: (pts[1][2] + pts[2][2]) / 2, col: fillRight },
-        { idxs: [2, 3, 7, 6], z: (pts[2][2] + pts[3][2]) / 2, col: fillLeft },
-        { idxs: [3, 0, 4, 7], z: (pts[3][2] + pts[0][2]) / 2, col: fillRight },
-      ].sort((a, b) => a.z - b.z);
-      faces.slice(2).forEach(f => poly(f.idxs, f.col));
-      poly([4, 5, 6, 7], fillTop);
-    }
+      soilGroup.add(
+        makeSoilBlock(stripLen, sideW, 0, -(pitHalf + sideW / 2)),
+        makeSoilBlock(stripLen, sideW, 0, (pitHalf + sideW / 2)),
+        makeSoilBlock(sideW, pitHalf * 2, -(pitHalf + sideW / 2), 0),
+        makeSoilBlock(sideW, pitHalf * 2, (pitHalf + sideW / 2), 0)
+      );
+      scene.add(soilGroup);
 
-    function renderFrame() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const yaw = angle + pointerTilt;
-      // Smooth exploded cycle 0 -> 1 -> 0
-      const explode = reducedMotion ? 0 : Math.max(0, Math.sin(t * 0.65) * 0.5 + 0.25) * 20;
+      // Pit Core Soil (drops/shrinks during excavation)
+      const pitCoreMat = new THREE.MeshStandardMaterial({ color: 0x876749, roughness: 0.94 });
+      const pitCore = new THREE.Mesh(new THREE.BoxGeometry(pitHalf * 2, 1.30, pitHalf * 2), pitCoreMat);
+      pitCore.position.set(0, -0.65, 0);
+      scene.add(pitCore);
 
-      // 1. Soil Stratum Grid Base
-      drawBox(0, -14, 10, 152, 152, yaw, 'rgba(18,59,86,0.55)', 'rgba(10,30,50,0.65)', 'rgba(14,44,70,0.65)', 'rgba(0,184,217,0.4)');
+      // Excavated Soil Mound beside pit
+      const mound = new THREE.Mesh(
+        new THREE.ConeGeometry(0.95, 0.72, 14),
+        new THREE.MeshStandardMaterial({ color: 0x8c6d4f, roughness: 0.95 })
+      );
+      mound.position.set(-2.55, 0.34, 2.25);
+      mound.scale.set(0.01, 0.01, 0.01);
+      scene.add(mound);
 
-      // 2. Copper Rebar Mesh
-      const rebarY = 4 + explode * 0.45;
-      ctx.strokeStyle = '#C58D52';
-      ctx.lineWidth = 1.6;
-      for (let i = -48; i <= 48; i += 16) {
-        const a1 = proj(-54, rebarY, i, yaw), a2 = proj(54, rebarY, i, yaw);
-        ctx.beginPath(); ctx.moveTo(a1[0], a1[1]); ctx.lineTo(a2[0], a2[1]); ctx.stroke();
-        const b1 = proj(i, rebarY, -54, yaw), b2 = proj(i, rebarY, 54, yaw);
-        ctx.beginPath(); ctx.moveTo(b1[0], b1[1]); ctx.lineTo(b2[0], b2[1]); ctx.stroke();
-      }
-
-      // 3. Concrete Square Footing Pad
-      const padY = 12 + explode * 0.95;
-      drawBox(0, padY, 26, 120, 120, yaw, 'rgba(215,227,234,0.46)', 'rgba(165,188,204,0.42)', 'rgba(135,162,182,0.42)', 'rgba(224,247,250,0.85)');
-
-      // 4. Central Square Column & Rebar Starter
-      const colY = padY + 26 + explode * 0.8;
-      drawBox(0, colY, 46, 36, 36, yaw, 'rgba(215,227,234,0.55)', 'rgba(145,172,192,0.5)', 'rgba(120,148,170,0.5)', 'rgba(255,255,255,0.85)');
-      ctx.strokeStyle = '#C58D52';
-      ctx.lineWidth = 1.5;
-      [[-11, -11], [11, -11], [11, 11], [-11, 11]].forEach(([rx, rz]) => {
-        const p0 = proj(rx, colY + 4, rz, yaw), p1 = proj(rx, colY + 52, rz, yaw);
-        ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+      // Stage 1: Survey Stakes & String Lines + Boundary Wireframe
+      const stakesGroup = new THREE.Group();
+      const stakeMat = new THREE.MeshStandardMaterial({ color: 0xC58D52, roughness: 0.5, metalness: 0.3 });
+      const corners = [[-1.65, -1.65], [1.65, -1.65], [1.65, 1.65], [-1.65, 1.65]];
+      corners.forEach(([cx, cz]) => {
+        const stake = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.025, 0.55, 8), stakeMat);
+        stake.position.set(cx, 0.25, cz);
+        stakesGroup.add(stake);
       });
+      const stringGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-1.65, 0.42, -1.65), new THREE.Vector3(1.65, 0.42, -1.65),
+        new THREE.Vector3(1.65, 0.42, 1.65), new THREE.Vector3(-1.65, 0.42, 1.65),
+        new THREE.Vector3(-1.65, 0.42, -1.65)
+      ]);
+      const stringLine = new THREE.Line(stringGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.9 }));
+      stakesGroup.add(stringLine);
+      scene.add(stakesGroup);
 
-      // 5. Animated Axial Load Vector
-      const pulse = reducedMotion ? 0 : Math.sin(t * 2.6) * 4;
-      const topA = proj(0, colY + 86 + pulse, 0, yaw);
-      const botA = proj(0, colY + 58 + pulse, 0, yaw);
-      ctx.strokeStyle = '#00B8D9';
-      ctx.lineWidth = 2.6;
-      ctx.beginPath(); ctx.moveTo(topA[0], topA[1]); ctx.lineTo(botA[0], botA[1]); ctx.stroke();
-      ctx.fillStyle = '#00B8D9';
-      ctx.beginPath();
-      ctx.moveTo(botA[0], botA[1] + 5);
-      ctx.lineTo(botA[0] - 5, botA[1] - 4);
-      ctx.lineTo(botA[0] + 5, botA[1] - 4);
-      ctx.closePath(); ctx.fill();
+      // Stage 2: Simplified Articulated Excavator Arm
+      const excGroup = new THREE.Group();
+      const excMat = new THREE.MeshStandardMaterial({ color: 0xC58D52, roughness: 0.4, metalness: 0.4 });
+      const excDark = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
+      const excBody = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 0.8), excMat);
+      excBody.position.set(3.2, 0.45, -2.5);
+      const excCab = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), excDark);
+      excCab.position.set(3.15, 0.95, -2.45);
+      const boomPivot = new THREE.Group();
+      boomPivot.position.set(2.7, 0.55, -2.35);
+      const boom = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.16, 0.16), excMat);
+      boom.position.set(-0.95, 0.45, 0);
+      boom.rotation.z = -0.45;
+      const stickPivot = new THREE.Group();
+      stickPivot.position.set(-1.75, 0.85, 0);
+      const stick = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.35, 0.14), excMat);
+      stick.position.set(-0.2, -0.65, 0);
+      stick.rotation.z = -0.3;
+      const bucket = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.28, 0.34), excDark);
+      bucket.position.set(-0.4, -1.3, 0);
+      stickPivot.add(stick, bucket);
+      boomPivot.add(boom, stickPivot);
+      excGroup.add(excBody, excCab, boomPivot);
+      scene.add(excGroup);
+
+      // Stage 3: PCC Blinding Layer
+      const pccMat = new THREE.MeshStandardMaterial({ color: 0x9aa6aa, roughness: 0.85 });
+      const pcc = new THREE.Mesh(new THREE.BoxGeometry(3.26, 0.14, 3.26), pccMat);
+      pcc.position.set(0, -1.23, 0);
+      pcc.receiveShadow = true;
+      scene.add(pcc);
+
+      // Stage 4: Bottom Reinforcement Mesh (X bars then Y bars) + Column Starter Cage
+      const steelMat = new THREE.MeshStandardMaterial({ color: 0xC58D52, metalness: 0.72, roughness: 0.28 });
+      const rebarXGroup = new THREE.Group();
+      const rebarYGroup = new THREE.Group();
+      const barGeo = new THREE.CylinderGeometry(0.026, 0.026, 2.75, 8);
+      for (let i = -5; i <= 5; i++) {
+        const offset = i * 0.26;
+        const bx = new THREE.Mesh(barGeo, steelMat);
+        bx.rotation.z = Math.PI / 2;
+        bx.position.set(0, -1.07, offset);
+        rebarXGroup.add(bx);
+
+        const by = new THREE.Mesh(barGeo, steelMat);
+        by.rotation.x = Math.PI / 2;
+        by.position.set(offset, -1.02, 0);
+        rebarYGroup.add(by);
+      }
+      scene.add(rebarXGroup, rebarYGroup);
+
+      const colRebarGroup = new THREE.Group();
+      const vBarGeo = new THREE.CylinderGeometry(0.028, 0.028, 2.6, 8);
+      [[-0.22, -0.22], [0.22, -0.22], [0.22, 0.22], [-0.22, 0.22], [0, -0.22], [0, 0.22], [-0.22, 0], [0.22, 0]].forEach(([rx, rz]) => {
+        const vb = new THREE.Mesh(vBarGeo, steelMat);
+        vb.position.set(rx, 0.22, rz);
+        colRebarGroup.add(vb);
+      });
+      for (let y = -0.7; y <= 1.2; y += 0.38) {
+        const tie = new THREE.LineLoop(
+          new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(-0.24, y, -0.24), new THREE.Vector3(0.24, y, -0.24),
+            new THREE.Vector3(0.24, y, 0.24), new THREE.Vector3(-0.24, y, 0.24)
+          ]),
+          new THREE.LineBasicMaterial({ color: 0xE5B985 })
+        );
+        colRebarGroup.add(tie);
+      }
+      scene.add(colRebarGroup);
+
+      // Stage 5: Formwork Panels (4 sides sliding inward)
+      const formMat = new THREE.MeshStandardMaterial({ color: 0x7c5836, roughness: 0.78 });
+      const formPanels = [
+        { mesh: new THREE.Mesh(new THREE.BoxGeometry(3.05, 0.74, 0.08), formMat), axis: 'z', dir: -1, base: -1.50 },
+        { mesh: new THREE.Mesh(new THREE.BoxGeometry(3.05, 0.74, 0.08), formMat), axis: 'z', dir: 1, base: 1.50 },
+        { mesh: new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.74, 3.05), formMat), axis: 'x', dir: -1, base: -1.50 },
+        { mesh: new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.74, 3.05), formMat), axis: 'x', dir: 1, base: 1.50 },
+      ];
+      formPanels.forEach(p => { p.mesh.position.y = -0.80; scene.add(p.mesh); });
+
+      // Stage 6 & 7: Concrete Footing Pad + Square Column + Backfill + Delivery Chute
+      const concMat = new THREE.MeshStandardMaterial({ color: 0xB8C2C5, roughness: 0.65, transparent: true, opacity: 1 });
+      const footingMesh = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.68, 2.9), concMat);
+      footingMesh.position.set(0, -0.82, 0);
+      footingMesh.castShadow = true; footingMesh.receiveShadow = true;
+      scene.add(footingMesh);
+
+      const colConcMat = new THREE.MeshStandardMaterial({ color: 0xC4CED1, roughness: 0.62, transparent: true, opacity: 1 });
+      const colMesh = new THREE.Mesh(new THREE.BoxGeometry(0.68, 1.9, 0.68), colConcMat);
+      colMesh.position.set(0, 0.45, 0);
+      colMesh.castShadow = true;
+      scene.add(colMesh);
+
+      const chute = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.14, 2.2, 10),
+        new THREE.MeshStandardMaterial({ color: 0x176B70, metalness: 0.5, roughness: 0.35 })
+      );
+      chute.position.set(1.1, 1.4, 0.4);
+      chute.rotation.z = 0.55;
+      scene.add(chute);
+
+      // Backfill Soil Translucent Cutaway
+      const backfillMat = new THREE.MeshStandardMaterial({ color: 0x927252, roughness: 0.92, transparent: true, opacity: 0 });
+      const backfill = new THREE.Mesh(new THREE.BoxGeometry(3.26, 0.48, 3.26), backfillMat);
+      backfill.position.set(0, -0.24, 0);
+      scene.add(backfill);
+
+      // Stage 8: Blueprint Wireframes + Axial Load Arrow
+      const wireMat = new THREE.LineBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0 });
+      const footWire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.92, 0.70, 2.92)), wireMat);
+      footWire.position.copy(footingMesh.position);
+      const colWire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.70, 1.92, 0.70)), wireMat);
+      colWire.position.copy(colMesh.position);
+      scene.add(footWire, colWire);
+
+      const arrowGroup = new THREE.Group();
+      const arrowMat = new THREE.MeshBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0 });
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.95, 10), arrowMat);
+      shaft.position.y = 2.25;
+      const head = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.34, 12), arrowMat);
+      head.position.y = 1.68;
+      head.rotation.x = Math.PI;
+      arrowGroup.add(shaft, head);
+      scene.add(arrowGroup);
+
+      function resizeRenderer() {
+        const w = shell.clientWidth, h = shell.clientHeight;
+        if (w > 0 && h > 0) {
+          renderer.setSize(w, h, false);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+        }
+      }
+      resizeRenderer();
+      window.addEventListener('resize', resizeRenderer);
+
+      let clockT = 0;
+      function applyStageTimeline(p) {
+        // Stage 1 (0.00 - 0.12): Site Marking & Stakes
+        const s1 = smoothstep(0.01, 0.10, p);
+        const s1Fade = 1 - smoothstep(0.24, 0.34, p);
+        stakesGroup.visible = s1 > 0.01 && s1Fade > 0.01;
+        stakesGroup.scale.y = Math.max(0.01, s1);
+        stringLine.material.opacity = 0.9 * s1 * s1Fade;
+
+        // Stage 2 (0.12 - 0.28): Excavation + Excavator
+        const s2 = smoothstep(0.10, 0.28, p);
+        pitCore.scale.y = Math.max(0.001, 1 - s2);
+        pitCore.position.y = -1.30 + (1 - s2) * 0.65;
+        pitCore.visible = s2 < 0.99;
+        const moundS = smoothstep(0.14, 0.28, p) * (1 - smoothstep(0.78, 0.90, p) * 0.6);
+        mound.scale.setScalar(Math.max(0.001, moundS));
+        mound.visible = moundS > 0.02;
+
+        const excIn = smoothstep(0.10, 0.18, p) * (1 - smoothstep(0.27, 0.36, p));
+        excGroup.visible = excIn > 0.02;
+        excGroup.position.x = lerp(3.0, 0.0, smoothstep(0.10, 0.18, p)) + smoothstep(0.27, 0.36, p) * 3.5;
+        boomPivot.rotation.z = Math.sin(p * 32) * 0.12;
+        stickPivot.rotation.z = Math.cos(p * 32) * 0.18;
+
+        // Stage 3 (0.28 - 0.40): PCC Blinding
+        const s3 = smoothstep(0.27, 0.39, p);
+        pcc.visible = s3 > 0.01;
+        pcc.scale.set(s3, 1, s3);
+
+        // Stage 4 (0.40 - 0.56): Reinforcement Mesh (X -> Y -> Column Starter)
+        const s4x = smoothstep(0.39, 0.47, p);
+        const s4y = smoothstep(0.45, 0.53, p);
+        const s4c = smoothstep(0.50, 0.58, p);
+        rebarXGroup.visible = s4x > 0.01;
+        rebarXGroup.children.forEach((b, idx) => {
+          const t = clamp01((s4x * 1.3) - idx * 0.025);
+          b.scale.y = Math.max(0.001, t);
+        });
+        rebarYGroup.visible = s4y > 0.01;
+        rebarYGroup.children.forEach((b, idx) => {
+          const t = clamp01((s4y * 1.3) - idx * 0.025);
+          b.scale.y = Math.max(0.001, t);
+        });
+        colRebarGroup.visible = s4c > 0.01;
+        colRebarGroup.scale.y = Math.max(0.001, s4c);
+        colRebarGroup.position.y = -1.0 * (1 - s4c);
+
+        // Stage 5 (0.56 - 0.68): Formwork Panels Slide In, then Remove in Stage 7 (0.80 - 0.86)
+        const fIn = smoothstep(0.56, 0.66, p);
+        const fOut = smoothstep(0.80, 0.86, p);
+        const fVis = fIn * (1 - fOut);
+        formPanels.forEach(fp => {
+          fp.mesh.visible = fVis > 0.02;
+          const slide = fp.base + fp.dir * (1 - fIn) * 1.4 + fp.dir * fOut * 1.6;
+          if (fp.axis === 'z') fp.mesh.position.z = slide;
+          else fp.mesh.position.x = slide;
+        });
+
+        // Stage 6 (0.68 - 0.80): Concrete Pouring & Curing
+        const s6 = smoothstep(0.67, 0.79, p);
+        footingMesh.visible = s6 > 0.01;
+        footingMesh.scale.y = Math.max(0.001, s6);
+        footingMesh.position.y = -1.16 + s6 * 0.34;
+        const cureT = smoothstep(0.76, 0.83, p);
+        concMat.color.setRGB(lerp(0.55, 0.72, cureT), lerp(0.60, 0.76, cureT), lerp(0.62, 0.77, cureT));
+
+        const chuteVis = smoothstep(0.66, 0.71, p) * (1 - smoothstep(0.78, 0.83, p));
+        chute.visible = chuteVis > 0.02;
+        chute.position.y = lerp(3.4, 1.35, chuteVis);
+
+        // Stage 7 (0.80 - 0.90): Column Completion & Soil Backfill Cutaway
+        const s7col = smoothstep(0.79, 0.88, p);
+        colMesh.visible = s7col > 0.01;
+        colMesh.scale.y = Math.max(0.001, s7col);
+        colMesh.position.y = -0.50 + s7col * 0.95;
+
+        const s7fill = smoothstep(0.84, 0.92, p);
+        backfill.visible = s7fill > 0.01;
+        backfillMat.opacity = s7fill * 0.32;
+
+        // Stage 8 (0.90 - 1.00): Structural Engineering X-Ray, Wireframe & Axial Load Arrow
+        const s8 = smoothstep(0.89, 0.98, p);
+        concMat.opacity = lerp(1.0, 0.40, s8);
+        colConcMat.opacity = lerp(1.0, 0.45, s8);
+        wireMat.opacity = s8 * 0.85;
+        arrowMat.opacity = s8;
+        arrowGroup.visible = s8 > 0.02;
+        arrowGroup.position.y = reducedMotion ? 0 : Math.sin(clockT * 2.5) * 0.08;
+
+        // Smooth Cinematic Camera Orbit & Zoom across stages
+        const camAngle = lerp(0.72, 1.12, p) + (s8 * Math.sin(clockT * 0.4) * 0.22) + pointerX * 0.14;
+        const camRadius = lerp(9.2, 7.6, smoothstep(0.30, 0.55, p)) + smoothstep(0.75, 1.0, p) * 1.1;
+        const camHeight = lerp(5.4, 4.3, smoothstep(0.15, 0.55, p)) + pointerY * 0.25;
+        camera.position.set(Math.sin(camAngle) * camRadius, camHeight, Math.cos(camAngle) * camRadius);
+        camera.lookAt(0, lerp(-0.3, 0.15, smoothstep(0.7, 1.0, p)), 0);
+      }
+
+      function tick() {
+        requestAnimationFrame(tick);
+        if (!visible || document.hidden) return;
+        clockT += 0.025;
+        smoothProgress = reducedMotion ? targetProgress : lerp(smoothProgress, targetProgress, 0.1);
+        applyStageTimeline(smoothProgress);
+        renderer.render(scene, camera);
+      }
+      updateScrollTarget();
+      applyStageTimeline(0);
+      renderer.render(scene, camera);
+      requestAnimationFrame(tick);
+    } else {
+      // Lightweight 2D Canvas Isometric Fallback if WebGL unavailable
+      const ctx = canvas.getContext('2d');
+      function render2DFallback() {
+        const w = canvas.width = shell.clientWidth || 380;
+        const h = canvas.height = shell.clientHeight || 480;
+        ctx.clearRect(0, 0, w, h);
+        const p = smoothProgress;
+        const cx = w / 2, cy = h * 0.56;
+        ctx.strokeStyle = 'rgba(23, 107, 112, 0.5)';
+        ctx.strokeRect(cx - 110, cy - 70, 220, 140);
+        if (p > 0.12) {
+          ctx.fillStyle = 'rgba(146, 114, 82, 0.35)';
+          ctx.fillRect(cx - 95, cy - 55, 190, 110);
+        }
+        if (p > 0.40) {
+          ctx.strokeStyle = '#C58D52';
+          for (let i = -70; i <= 70; i += 20) {
+            ctx.beginPath(); ctx.moveTo(cx - 80, cy + i * 0.5); ctx.lineTo(cx + 80, cy + i * 0.5); ctx.stroke();
+          }
+        }
+        if (p > 0.68) {
+          ctx.fillStyle = p > 0.9 ? 'rgba(184, 194, 197, 0.45)' : 'rgba(184, 194, 197, 0.85)';
+          ctx.fillRect(cx - 85, cy - 45, 170, 90);
+          ctx.fillRect(cx - 22, cy - 85, 44, 70);
+        }
+      }
+      function loop2d() {
+        requestAnimationFrame(loop2d);
+        if (!visible || document.hidden) return;
+        smoothProgress = lerp(smoothProgress, targetProgress, 0.12);
+        render2DFallback();
+      }
+      updateScrollTarget();
+      requestAnimationFrame(loop2d);
     }
-
-    function loop() {
-      if (!visible || document.hidden || reducedMotion) { rafId = null; return; }
-      angle += 0.0055;
-      t += 0.025;
-      renderFrame();
-      rafId = requestAnimationFrame(loop);
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && visible && !rafId && !reducedMotion) rafId = requestAnimationFrame(loop);
-    });
-
-    renderFrame();
-    if (!reducedMotion) rafId = requestAnimationFrame(loop);
   })();
 
-  // Top Scroll Progress Bar
-  window.addEventListener('scroll', () => {
-    const h = document.documentElement;
-    const maxScroll = h.scrollHeight - window.innerHeight;
-    const pct = maxScroll > 0 ? (window.scrollY / maxScroll) * 100 : 0;
-    $('scrollProgress').style.width = Math.min(100, Math.max(0, pct)) + '%';
-  }, { passive: true });
-
-  // IntersectionObserver (trigger once)
-  const revealObserver = new IntersectionObserver((entries, obs) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        obs.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.08 });
-  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
-
+  // =========================================================================
+  // EXISTING APPLICATION LOGIC (100% UNCHANGED)
+  // =========================================================================
   function destroyChart(key) {
     if (charts[key]) { charts[key].destroy(); delete charts[key]; }
   }
@@ -1150,7 +1264,7 @@
 
   function algoEmblem(name) {
     if (name.includes('ANN')) {
-      return '<svg class="algo-emblem" viewBox="0 0 24 24" fill="none" stroke="#00B8D9" stroke-width="1.8"><circle cx="5" cy="7" r="2"/><circle cx="5" cy="17" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="7" r="2"/><circle cx="19" cy="17" r="2"/><path d="M7 7l3 4m-3 6l3-4m4 0l3-4m-3 2l3 4"/></svg>';
+      return '<svg class="algo-emblem" viewBox="0 0 24 24" fill="none" stroke="#176B70" stroke-width="1.8"><circle cx="5" cy="7" r="2"/><circle cx="5" cy="17" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="7" r="2"/><circle cx="19" cy="17" r="2"/><path d="M7 7l3 4m-3 6l3-4m4 0l3-4m-3 2l3 4"/></svg>';
     }
     if (name.includes('Random Forest')) {
       return '<svg class="algo-emblem" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="1.8"><path d="M8 20v-6m0 0l-4-5h8l-4 5zm8 6v-8m0 0l-3.5-5h7L16 12z"/></svg>';
@@ -1223,20 +1337,20 @@
 
       charts['costCmp'] = new Chart($('costCompareChart'), {
         type: 'bar',
-        data: { labels, datasets: [{ label: 'Total Cost (INR)', data: costs, backgroundColor: ['#64748B', '#123B56', '#00B8D9', '#0F766E', '#C58D52'] }] },
-        options: { animation: { duration: 600 }, plugins: { title: { display: true, text: 'Total Cost Comparison (INR)' } } }
+        data: { labels, datasets: [{ label: 'Total Cost (INR)', data: costs, backgroundColor: ['#525E66', '#101820', '#176B70', '#0F766E', '#C58D52'] }] },
+        options: { animation: { duration: 550 }, plugins: { title: { display: true, text: 'Total Cost Comparison (INR)' } } }
       });
       charts['matCmp'] = new Chart($('matCompareChart'), {
         type: 'bar',
         data: {
           labels,
           datasets: [
-            { label: 'Concrete (m³)', data: concs, backgroundColor: '#123B56', yAxisID: 'y' },
+            { label: 'Concrete (m³)', data: concs, backgroundColor: '#176B70', yAxisID: 'y' },
             { label: 'Steel (kg)', data: steels, backgroundColor: '#C58D52', yAxisID: 'y1' },
           ]
         },
         options: {
-          animation: { duration: 600 },
+          animation: { duration: 550 },
           plugins: { title: { display: true, text: 'Concrete Volume (m³) & Steel Weight (kg)' } },
           scales: { y: { position: 'left', beginAtZero: true }, y1: { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false } } }
         }
@@ -1257,19 +1371,19 @@
     const nShow = Math.min(11, Math.max(5, res.num_bars_each_way));
     for (let i = 0; i < nShow; i++) {
       const off = -bw / 2 + 8 + (i / (nShow - 1)) * (bw - 16);
-      mesh += `<line x1="${cx-bw/2+8}" y1="${cy+off}" x2="${cx+bw/2-8}" y2="${cy+off}" stroke="#123B56" stroke-width="0.7" opacity="0.5"/>`;
-      mesh += `<line x1="${cx+off}" y1="${cy-bw/2+8}" x2="${cx+off}" y2="${cy+bw/2-8}" stroke="#123B56" stroke-width="0.7" opacity="0.5"/>`;
+      mesh += `<line x1="${cx-bw/2+8}" y1="${cy+off}" x2="${cx+bw/2-8}" y2="${cy+off}" stroke="#176B70" stroke-width="0.7" opacity="0.5"/>`;
+      mesh += `<line x1="${cx+off}" y1="${cy-bw/2+8}" x2="${cx+off}" y2="${cy+bw/2-8}" stroke="#176B70" stroke-width="0.7" opacity="0.5"/>`;
     }
     $('svgPlan').innerHTML = `
-      <svg viewBox="0 0 320 300" style="width:100%; background:#F8FBFE; border:1px solid #DCE6F0; border-radius:10px;">
-        <text x="160" y="18" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#071525">PLAN VIEW (Reinforcement &amp; Shear Perimeters)</text>
-        <rect x="${cx-bw/2}" y="${cy-bw/2}" width="${bw}" height="${bw}" fill="#EBF2F7" stroke="#071525" stroke-width="2"/>
+      <svg viewBox="0 0 320 300" style="width:100%; background:#FAF9F6; border:1px solid #DDD6C8; border-radius:10px;">
+        <text x="160" y="18" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#101820">PLAN VIEW (Reinforcement &amp; Shear Perimeters)</text>
+        <rect x="${cx-bw/2}" y="${cy-bw/2}" width="${bw}" height="${bw}" fill="#EAE6DD" stroke="#101820" stroke-width="2"/>
         ${mesh}
         <rect x="${cx-pw/2}" y="${cy-pw/2}" width="${pw}" height="${pw}" fill="none" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5,3"/>
         <line x1="${oneX}" y1="${cy-bw/2}" x2="${oneX}" y2="${cy+bw/2}" stroke="#C58D52" stroke-width="1.8" stroke-dasharray="6,3"/>
-        <rect x="${cx-cw/2}" y="${cy-cw/2}" width="${cw}" height="${cw}" fill="#4A6278" stroke="#071525" stroke-width="1.6"/>
+        <rect x="${cx-cw/2}" y="${cy-cw/2}" width="${cw}" height="${cw}" fill="#525E66" stroke="#101820" stroke-width="1.6"/>
         <text x="${cx}" y="${cy+2.5}" text-anchor="middle" font-size="6.8" font-weight="bold" fill="#fff">${bc}×${bc}</text>
-        <text x="160" y="${cy+bw/2+18}" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#123B56">B = ${res.width_m.toFixed(2)} m (${Math.round(B)} mm)</text>
+        <text x="160" y="${cy+bw/2+18}" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#176B70">B = ${res.width_m.toFixed(2)} m (${Math.round(B)} mm)</text>
         <text x="18" y="286" font-size="8.5" fill="#DC2626">-- Two-way shear (d/2)</text>
         <text x="172" y="286" font-size="8.5" fill="#C58D52">-. One-way shear (d)</text>
       </svg>`;
@@ -1278,21 +1392,21 @@
     let arrows = '';
     for (let i = 0; i < 7; i++) {
       const ax = cx - bw / 2 + 12 + (i / 6) * (bw - 24);
-      arrows += `<line x1="${ax}" y1="214" x2="${ax}" y2="192" stroke="#0F766E" stroke-width="1.3"/><polygon points="${ax-3},196 ${ax+3},196 ${ax},190" fill="#0F766E"/>`;
+      arrows += `<line x1="${ax}" y1="214" x2="${ax}" y2="192" stroke="#176B70" stroke-width="1.3"/><polygon points="${ax-3},196 ${ax+3},196 ${ax},190" fill="#176B70"/>`;
     }
     $('svgSection').innerHTML = `
-      <svg viewBox="0 0 320 300" style="width:100%; background:#F8FBFE; border:1px solid #DCE6F0; border-radius:10px;">
-        <text x="160" y="18" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#071525">CROSS-SECTION (Elevation &amp; Soil Pressure)</text>
+      <svg viewBox="0 0 320 300" style="width:100%; background:#FAF9F6; border:1px solid #DDD6C8; border-radius:10px;">
+        <text x="160" y="18" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#101820">CROSS-SECTION (Elevation &amp; Soil Pressure)</text>
         <line x1="160" y1="34" x2="160" y2="${fyTop-50}" stroke="#DC2626" stroke-width="2.4"/>
         <text x="168" y="48" font-size="9.5" font-weight="bold" fill="#DC2626">P = ${inp.axial_load_kn} kN</text>
-        <rect x="${cx-cw/2}" y="${fyTop-50}" width="${cw}" height="50" fill="#94A3B8" stroke="#071525" stroke-width="1.5"/>
-        <rect x="${cx-bw/2}" y="${fyTop}" width="${bw}" height="${fh}" fill="#D7E3EA" stroke="#071525" stroke-width="2"/>
+        <rect x="${cx-cw/2}" y="${fyTop-50}" width="${cw}" height="50" fill="#94A3B8" stroke="#101820" stroke-width="1.5"/>
+        <rect x="${cx-bw/2}" y="${fyTop}" width="${bw}" height="${fh}" fill="#B8C2C5" stroke="#101820" stroke-width="2"/>
         <polyline points="${cx-bw/2+8},${fyTop+fh-16} ${cx-bw/2+8},${fyTop+fh-7} ${cx+bw/2-8},${fyTop+fh-7} ${cx+bw/2-8},${fyTop+fh-16}" fill="none" stroke="#C58D52" stroke-width="2.6"/>
         ${arrows}
-        <line x1="${cx-bw/2}" y1="214" x2="${cx+bw/2}" y2="214" stroke="#0F766E" stroke-width="1.4"/>
-        <text x="160" y="232" text-anchor="middle" font-size="9" font-weight="bold" fill="#0F766E">Net Upward Pressure qu = ${res.net_upward_pressure_kpa} kN/m²</text>
-        <text x="160" y="253" text-anchor="middle" font-size="9" font-weight="bold" fill="#123B56">D = ${Math.round(D)} mm (d = ${Math.round(d)} mm)</text>
-        <text x="160" y="273" text-anchor="middle" font-size="8.2" fill="#334155">${res.num_bars_each_way} nos. Ø${res.bar_dia_mm} @ ${Math.round(res.bar_spacing_mm)} mm c/c | Cover = 30 mm</text>
+        <line x1="${cx-bw/2}" y1="214" x2="${cx+bw/2}" y2="214" stroke="#176B70" stroke-width="1.4"/>
+        <text x="160" y="232" text-anchor="middle" font-size="9" font-weight="bold" fill="#176B70">Net Upward Pressure qu = ${res.net_upward_pressure_kpa} kN/m²</text>
+        <text x="160" y="253" text-anchor="middle" font-size="9" font-weight="bold" fill="#101820">D = ${Math.round(D)} mm (d = ${Math.round(d)} mm)</text>
+        <text x="160" y="273" text-anchor="middle" font-size="8.2" fill="#525E66">${res.num_bars_each_way} nos. Ø${res.bar_dia_mm} @ ${Math.round(res.bar_spacing_mm)} mm c/c | Cover = 30 mm</text>
       </svg>`;
   }
 
@@ -1313,12 +1427,12 @@
     const labels = ['ANN', 'Random Forest', 'Decision Tree'];
     charts['r2'] = new Chart($('r2Chart'), {
       type: 'bar',
-      data: { labels, datasets: [{ label: 'Mean R² (Higher is Better)', data: names.map(n => data.models[n].mean_R2), backgroundColor: ['#00B8D9', '#0F766E', '#C58D52'] }] },
+      data: { labels, datasets: [{ label: 'Mean R² (Higher is Better)', data: names.map(n => data.models[n].mean_R2), backgroundColor: ['#176B70', '#0F766E', '#C58D52'] }] },
       options: { scales: { y: { min: 0.99, max: 1.0 } } }
     });
     charts['mape'] = new Chart($('mapeChart'), {
       type: 'bar',
-      data: { labels, datasets: [{ label: 'Mean MAPE % (Lower is Better)', data: names.map(n => data.models[n].mean_MAPE_pct), backgroundColor: ['#00B8D9', '#0F766E', '#C58D52'] }] },
+      data: { labels, datasets: [{ label: 'Mean MAPE % (Lower is Better)', data: names.map(n => data.models[n].mean_MAPE_pct), backgroundColor: ['#176B70', '#0F766E', '#C58D52'] }] },
       options: { scales: { y: { beginAtZero: true } } }
     });
 
@@ -1328,7 +1442,7 @@
         destroyChart('fiRf');
         charts['fiRf'] = new Chart($('fiRfChart'), {
           type: 'bar',
-          data: { labels: Object.keys(fi['Random Forest (RF)']), datasets: [{ label: 'RF Feature Importance', data: Object.values(fi['Random Forest (RF)']), backgroundColor: '#0F766E' }] },
+          data: { labels: Object.keys(fi['Random Forest (RF)']), datasets: [{ label: 'RF Feature Importance', data: Object.values(fi['Random Forest (RF)']), backgroundColor: '#176B70' }] },
           options: { indexAxis: 'y', scales: { x: { min: 0, max: 1 } } }
         });
       }
@@ -1349,7 +1463,7 @@
     const data = await res.json();
     const minV = Math.min(...data.y_true), maxV = Math.max(...data.y_true);
     const configs = [
-      { key: 'pAnn', el: 'parityAnn', name: 'Artificial Neural Network (ANN)', title: 'ANN: Actual vs Predicted', col: '#00B8D9' },
+      { key: 'pAnn', el: 'parityAnn', name: 'Artificial Neural Network (ANN)', title: 'ANN: Actual vs Predicted', col: '#176B70' },
       { key: 'pRf', el: 'parityRf', name: 'Random Forest (RF)', title: 'RF: Actual vs Predicted', col: '#0F766E' },
       { key: 'pDt', el: 'parityDt', name: 'Decision Tree (DT)', title: 'DT: Actual vs Predicted', col: '#C58D52' },
     ];
