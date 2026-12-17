@@ -187,6 +187,20 @@ def get_metrics() -> JSONResponse:
     return JSONResponse(data)
 
 
+@app.get("/api/parity")
+def get_parity(target: str = "opt_cost_inr") -> Dict[str, Any]:
+    bundle = get_bundle()
+    target_cols = bundle["target_columns"]
+    if target not in target_cols:
+        raise HTTPException(status_code=400, detail=f"Invalid target: {target}")
+    t_idx = target_cols.index(target)
+    y_true = [round(float(v), 4) for v in bundle["y_test"][:, t_idx]]
+    preds = {}
+    for m_name in MODEL_NAMES:
+        preds[m_name] = [round(float(v), 4) for v in bundle["predictions"][m_name][:, t_idx]]
+    return {"target": target, "y_true": y_true, "predictions": preds}
+
+
 @app.get("/api/dataset")
 def get_dataset(limit: int = 30) -> Dict[str, Any]:
     if not DATASET_CSV_PATH.exists():

@@ -11,10 +11,8 @@
       --blue-dark: #1e3a8a;
       --blue-primary: #1d4ed8;
       --blue-mid: #2563eb;
-      --blue-soft: #dbeafe;
       --bg-main: #f4f8ff;
       --bg-sidebar: #ebf2fe;
-      --card-bg: #ffffff;
       --border: #c7d9f8;
       --text-muted: #475569;
       --green-bg: #dcfce7;
@@ -28,67 +26,62 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg-main);
       color: var(--navy);
-      font-size: 14px;
+      font-size: 13.5px;
     }
     .layout {
       display: grid;
-      grid-template-columns: 300px 1fr;
+      grid-template-columns: 280px minmax(0, 1fr);
       min-height: 100vh;
     }
-    @media (max-width: 960px) {
-      .layout { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
     .sidebar {
       background: var(--bg-sidebar);
       border-right: 1px solid var(--border);
-      padding: 18px 16px;
+      padding: 16px 14px;
     }
     .sidebar h2 {
       font-size: 1rem;
       color: var(--blue-dark);
       margin: 0 0 12px 0;
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
     .side-box {
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 14px;
+      padding: 11px;
+      margin-bottom: 12px;
     }
     .side-box h3 {
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--blue-dark);
-      margin: 0 0 10px 0;
+      margin: 0 0 8px 0;
     }
-    .field { margin-bottom: 10px; }
+    .field { margin-bottom: 8px; }
     .field label {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       color: #334155;
       margin-bottom: 3px;
     }
     .field input[type="number"], .field select {
       width: 100%;
-      padding: 6px 9px;
+      padding: 5px 8px;
       border: 1px solid #93c5fd;
       border-radius: 6px;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       background: #f8fbff;
       color: var(--navy);
     }
     .check-row {
       display: flex;
       align-items: flex-start;
-      gap: 8px;
-      font-size: 0.82rem;
+      gap: 7px;
+      font-size: 0.8rem;
       font-weight: 500;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
       cursor: pointer;
     }
     .pill-info {
@@ -96,7 +89,7 @@
       color: #1e3a8a;
       border-radius: 7px;
       padding: 7px 10px;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       font-weight: 600;
       margin-top: 6px;
     }
@@ -104,7 +97,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
     }
     .fixed-chip {
       background: #eff6ff;
@@ -112,37 +105,37 @@
       border-radius: 6px;
       padding: 5px 7px;
     }
-    .fixed-chip span { display: block; color: var(--text-muted); font-size: 0.68rem; }
+    .fixed-chip span { display: block; color: var(--text-muted); font-size: 0.67rem; }
     .fixed-chip strong { color: var(--blue-dark); }
 
-    .main { padding: 18px 24px 36px 24px; max-width: 1380px; }
+    .main { padding: 16px 20px 36px 20px; min-width: 0; }
     .hero {
       background: linear-gradient(135deg, #0f296e 0%, #1d4ed8 60%, #2563eb 100%);
       color: #ffffff;
       border-radius: 12px;
-      padding: 16px 22px;
-      margin-bottom: 16px;
+      padding: 15px 20px;
+      margin-bottom: 14px;
       box-shadow: 0 6px 18px rgba(29, 78, 216, 0.16);
     }
-    .hero h1 { margin: 0 0 4px 0; font-size: 1.28rem; font-weight: 700; }
-    .hero p { margin: 0; font-size: 0.85rem; color: #dbeafe; }
+    .hero h1 { margin: 0 0 4px 0; font-size: 1.2rem; font-weight: 700; }
+    .hero p { margin: 0; font-size: 0.82rem; color: #dbeafe; }
 
     .input-bar {
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 14px 18px;
+      padding: 12px 16px;
       margin-bottom: 14px;
       display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 18px;
+      grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr) auto;
+      gap: 14px;
       align-items: center;
     }
-    @media (max-width: 820px) { .input-bar { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) { .input-bar { grid-template-columns: 1fr; } }
     .slider-wrap label {
       display: flex;
       justify-content: space-between;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: var(--blue-dark);
       margin-bottom: 4px;
@@ -154,11 +147,11 @@
       color: #ffffff;
       border: none;
       border-radius: 8px;
-      padding: 9px 16px;
-      font-size: 0.84rem;
+      padding: 8px 13px;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s;
+      white-space: nowrap;
     }
     .btn:hover { background: var(--blue-dark); }
     .btn-outline {
@@ -173,13 +166,13 @@
       flex-wrap: wrap;
       gap: 6px;
       border-bottom: 2px solid var(--border);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .tab-btn {
       background: transparent;
       border: none;
-      padding: 9px 14px;
-      font-size: 0.86rem;
+      padding: 8px 12px;
+      font-size: 0.83rem;
       font-weight: 600;
       color: var(--text-muted);
       cursor: pointer;
@@ -197,17 +190,17 @@
 
     .cards-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
     }
-    @media (max-width: 1120px) { .cards-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 1180px) { .cards-grid { grid-template-columns: 1fr; } }
 
     .algo-card {
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px 16px;
+      padding: 13px 14px;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
     .algo-card.best {
@@ -218,14 +211,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       gap: 6px;
     }
-    .card-title { font-size: 0.96rem; font-weight: 700; color: var(--blue-dark); }
+    .card-title { font-size: 0.92rem; font-weight: 700; color: var(--blue-dark); }
     .badge {
-      font-size: 0.69rem;
+      font-size: 0.67rem;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 3px 7px;
       border-radius: 999px;
       white-space: nowrap;
     }
@@ -236,35 +229,35 @@
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 6px;
+      margin-bottom: 8px;
     }
     .kpi {
       background: #f4f8ff;
       border: 1px solid #dbeafe;
-      border-radius: 8px;
-      padding: 7px 9px;
+      border-radius: 7px;
+      padding: 6px 7px;
     }
-    .kpi-label { font-size: 0.69rem; color: var(--text-muted); font-weight: 600; }
-    .kpi-val { font-size: 0.95rem; font-weight: 700; color: var(--navy); margin-top: 2px; }
-    .kpi-sub { font-size: 0.68rem; color: #059669; font-weight: 600; }
+    .kpi-label { font-size: 0.67rem; color: var(--text-muted); font-weight: 600; }
+    .kpi-val { font-size: 0.88rem; font-weight: 700; color: var(--navy); margin-top: 2px; }
+    .kpi-sub { font-size: 0.66rem; color: #059669; font-weight: 600; }
 
     .dim-bar {
       background: #eff6ff;
       border: 1px solid #bfdbfe;
       border-radius: 7px;
-      padding: 6px 10px;
-      font-size: 0.8rem;
+      padding: 5px 8px;
+      font-size: 0.78rem;
       font-weight: 600;
       color: var(--blue-dark);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       text-align: center;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.77rem;
+      font-size: 0.74rem;
       background: #ffffff;
     }
     th {
@@ -273,6 +266,7 @@
       padding: 6px 7px;
       text-align: left;
       font-weight: 600;
+      white-space: nowrap;
     }
     td {
       padding: 5px 7px;
@@ -284,30 +278,37 @@
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
+      padding: 15px;
+      margin-bottom: 14px;
     }
     .panel-box h3 {
       margin: 0 0 10px 0;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       color: var(--blue-dark);
     }
     .svg-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 16px;
+      gap: 14px;
       align-items: center;
     }
     @media (max-width: 900px) { .svg-grid { grid-template-columns: 1fr; } }
     .charts-2col {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-top: 14px;
+      gap: 14px;
+      margin-top: 12px;
     }
     @media (max-width: 900px) { .charts-2col { grid-template-columns: 1fr; } }
-    .table-scroll { overflow-x: auto; max-height: 440px; border: 1px solid var(--border); border-radius: 8px; }
-    .footer-note { font-size: 0.76rem; color: var(--text-muted); margin-top: 8px; }
+    .charts-3col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 1020px) { .charts-3col { grid-template-columns: 1fr; } }
+    .table-scroll { overflow-x: auto; max-height: 420px; border: 1px solid var(--border); border-radius: 8px; }
+    .footer-note { font-size: 0.74rem; color: var(--text-muted); margin-top: 7px; }
 
     @media print {
       .sidebar, .tabs, .no-print { display: none !important; }
@@ -331,7 +332,7 @@
     </div>
 
     <div class="side-box">
-      <h3>Market Unit Cost Rates (INR)</h3>
+      <h3>Unit Cost Rates (INR)</h3>
       <div class="field">
         <label>Concrete (₹/m³) [5000–6500]</label>
         <input id="concRate" type="number" min="5000" max="6500" step="50" value="5750" />
@@ -371,7 +372,7 @@
   <main class="main">
     <div class="hero">
       <h1>Optimization of RC Concentric Square Footing Using Machine Learning (IS 456:2000)</h1>
-      <p>Live 3-Algorithm Comparison (ANN, Random Forest, Decision Tree) with Automatic IS 456:2000 Limit State Verification — Powered by Vercel Serverless Python</p>
+      <p>Three-Algorithm Comparison (ANN, Random Forest, Decision Tree) with Automatic IS 456:2000 Limit State Verification &amp; Cost Optimization</p>
     </div>
 
     <div class="input-bar">
@@ -392,7 +393,7 @@
     <div class="tabs no-print">
       <button class="tab-btn active" data-tab="tab1">1. 3-Algorithm Comparison &amp; IS 456 Design</button>
       <button class="tab-btn" data-tab="tab2">2. ML Model Performance (ANN vs RF vs DT)</button>
-      <button class="tab-btn" data-tab="tab3">3. IS 456 Training Dataset (1,256 Samples)</button>
+      <button class="tab-btn" data-tab="tab3">3. IS 456 Result Data &amp; Manual CSV Audit</button>
       <button class="tab-btn" data-tab="tab4">4. Batch Footing Design (50–100 kN Steps)</button>
     </div>
 
@@ -401,14 +402,18 @@
       <div class="cards-grid" id="algoCards">Loading ML predictions...</div>
 
       <div class="panel-box">
-        <h3>Baseline Comparison: Conventional Manual Design vs. Exact IS 456 Optimizer vs. Best ML Model</h3>
+        <h3>2. Baseline Comparison: Conventional Manual Design vs. Exact IS 456 Optimizer vs. ML Models</h3>
         <div class="table-scroll">
           <table id="baselineTable"></table>
+        </div>
+        <div class="charts-2col">
+          <div><canvas id="costCompareChart"></canvas></div>
+          <div><canvas id="matCompareChart"></canvas></div>
         </div>
       </div>
 
       <div class="panel-box">
-        <h3 id="svgTitle">Optimized Square Footing Plan &amp; Cross-Section (IS 456:2000)</h3>
+        <h3 id="svgTitle">3. Optimized Square Footing Plan &amp; Cross-Section (IS 456:2000)</h3>
         <div class="svg-grid">
           <div id="svgPlan"></div>
           <div id="svgSection"></div>
@@ -429,15 +434,47 @@
           <div><canvas id="mapeChart"></canvas></div>
         </div>
       </div>
+
+      <div class="panel-box">
+        <h3>Actual vs. Predicted Parity Plots &amp; Feature Importance</h3>
+        <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px; flex-wrap:wrap;">
+          <label for="parityTarget" style="font-weight:700; color:var(--blue-dark);">Select Target Variable:</label>
+          <select id="parityTarget" style="padding:5px 10px; border:1px solid #93c5fd; border-radius:6px;">
+            <option value="opt_cost_inr" selected>opt_cost_inr (Total Cost INR)</option>
+            <option value="opt_width_m">opt_width_m (Footing Width m)</option>
+            <option value="opt_depth_mm">opt_depth_mm (Overall Depth mm)</option>
+            <option value="opt_ast_mm2">opt_ast_mm2 (Steel Area mm²)</option>
+            <option value="concrete_vol_m3">concrete_vol_m3 (Concrete Vol m³)</option>
+            <option value="steel_weight_kg">steel_weight_kg (Steel Weight kg)</option>
+          </select>
+        </div>
+        <div class="charts-3col">
+          <div><canvas id="parityAnn"></canvas></div>
+          <div><canvas id="parityRf"></canvas></div>
+          <div><canvas id="parityDt"></canvas></div>
+        </div>
+        <div class="charts-2col" style="margin-top:16px;">
+          <div><canvas id="fiRfChart"></canvas></div>
+          <div><canvas id="fiDtChart"></canvas></div>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 3 -->
     <section id="tab3" class="tab-panel">
       <div class="panel-box">
-        <h3>IS 456:2000 Optimal Dataset Explorer</h3>
+        <h3>IS 456:2000 Result Data &amp; Dataset Explorer</h3>
         <p id="dsSummary" class="footer-note"></p>
         <div class="table-scroll">
           <table id="datasetTable"></table>
+        </div>
+      </div>
+      <div class="panel-box">
+        <h3>Upload &amp; Compare Your Manual Design CSV (Optional)</h3>
+        <p class="footer-note">Upload a CSV with <code>axial_load_kn</code> and <code>col_width_mm</code> (and optional manual cost/concrete columns) to preview rows.</p>
+        <input id="csvUpload" type="file" accept=".csv" />
+        <div class="table-scroll" style="margin-top:10px;">
+          <table id="uploadPreviewTable"></table>
         </div>
       </div>
     </section>
@@ -447,14 +484,14 @@
       <div class="panel-box">
         <h3>Batch Footing Optimization (500 – 2500 kN)</h3>
         <div style="display:flex; gap:12px; align-items:end; flex-wrap:wrap; margin-bottom:12px;">
-          <div class="field" style="margin:0; width:200px;">
+          <div class="field" style="margin:0; width:190px;">
             <label>Load Step (kN)</label>
             <select id="batchStep">
               <option value="50">50 kN</option>
               <option value="100" selected>100 kN</option>
             </select>
           </div>
-          <div class="field" style="margin:0; width:200px;">
+          <div class="field" style="margin:0; width:190px;">
             <label>Column Size (mm)</label>
             <input id="batchCol" type="number" min="230" max="600" step="10" value="400" />
           </div>
@@ -471,9 +508,12 @@
 
 <script>
   const $ = (id) => document.getElementById(id);
-  let r2ChartObj = null, mapeChartObj = null, lastBatchRows = [];
+  let charts = {}, lastBatchRows = [];
 
-  // Tabs
+  function destroyChart(key) {
+    if (charts[key]) { charts[key].destroy(); delete charts[key]; }
+  }
+
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -500,15 +540,13 @@
     $(id).addEventListener('change', runDesign);
   });
   $('runBtn').addEventListener('click', runDesign);
+  $('parityTarget').addEventListener('change', loadParity);
 
   function getPayload() {
     return {
       axial_load_kn: parseFloat($('axialLoad').value),
       col_width_mm: parseFloat($('colWidth').value),
-      sbc_kpa: 200.0,
-      fck_mpa: 25.0,
-      fy_mpa: 500.0,
-      clear_cover_mm: 30.0,
+      sbc_kpa: 200.0, fck_mpa: 25.0, fy_mpa: 500.0, clear_cover_mm: 30.0,
       snap_safe: $('snapSafe').checked,
       auto_depth: $('autoDepth').checked,
       depth_found_m: parseFloat($('manualDepth').value || '1.8'),
@@ -527,57 +565,82 @@
         body: JSON.stringify(getPayload()),
       });
       if (!res.ok) {
-        const errText = await res.text();
-        $('algoCards').innerHTML = `<div class="algo-card"><strong>Server Error (${res.status}):</strong> ${errText}</div>`;
+        $('algoCards').innerHTML = `<div class="algo-card"><strong>Server Error (${res.status}):</strong> ${await res.text()}</div>`;
         return;
       }
       const data = await res.json();
-    $('dfBadge').textContent = `Foundation Depth (Df): ${data.inputs.depth_of_foundation_m} m`;
+      $('dfBadge').textContent = `Foundation Depth (Df): ${data.inputs.depth_of_foundation_m} m`;
 
-    const cardsHtml = data.algorithms.map(a => `
-      <div class="algo-card ${a.is_best ? 'best' : ''}">
-        <div class="card-head">
-          <div class="card-title">${a.model_name}</div>
-          <div style="display:flex; gap:4px;">
-            ${a.is_best ? '<span class="badge badge-best">BEST</span>' : ''}
-            <span class="badge ${a.is_safe ? 'badge-safe' : 'badge-unsafe'}">${a.is_safe ? 'IS 456 SAFE' : 'UNSAFE'}</span>
+      $('algoCards').innerHTML = data.algorithms.map(a => `
+        <div class="algo-card ${a.is_best ? 'best' : ''}">
+          <div class="card-head">
+            <div class="card-title">${a.model_name}</div>
+            <div style="display:flex; gap:4px;">
+              ${a.is_best ? '<span class="badge badge-best">BEST</span>' : ''}
+              <span class="badge ${a.is_safe ? 'badge-safe' : 'badge-unsafe'}">${a.is_safe ? 'IS 456 SAFE' : 'UNSAFE'}</span>
+            </div>
+          </div>
+          <div class="dim-bar">Footing Dimension: ${a.footing_dimension}</div>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-label">Width B</div><div class="kpi-val">${a.width_m.toFixed(2)} m</div></div>
+            <div class="kpi"><div class="kpi-label">Depth D</div><div class="kpi-val">${Math.round(a.depth_overall_mm)} mm</div></div>
+            <div class="kpi"><div class="kpi-label">Ast Provided</div><div class="kpi-val">${Math.round(a.ast_provided_mm2)} mm²</div></div>
+            <div class="kpi"><div class="kpi-label">Vol of Concrete</div><div class="kpi-val">${a.concrete_volume_m3.toFixed(3)} m³</div><div class="kpi-sub">-${a.conc_save_pct}% vs Man</div></div>
+            <div class="kpi"><div class="kpi-label">Vol of Steel</div><div class="kpi-val">${a.steel_volume_m3.toFixed(4)} m³</div><div class="kpi-sub">-${a.steel_save_pct}% vs Man</div></div>
+            <div class="kpi"><div class="kpi-label">Wt of Steel</div><div class="kpi-val">${a.steel_weight_kg.toFixed(2)} kg</div><div class="kpi-sub">₹${Math.round(a.total_cost).toLocaleString()} (-${a.cost_save_pct}%)</div></div>
+          </div>
+          <table>
+            <thead><tr><th>IS 456 Formula</th><th>Actual</th><th>Allowable</th><th>Ratio</th></tr></thead>
+            <tbody>
+              <tr><td>1. Bearing Pressure</td><td>${a.gross_bearing_kpa} kPa</td><td>200 kPa</td><td>${a.bearing_ratio}</td></tr>
+              <tr><td>2. One-Way Shear (d)</td><td>${a.tau_v1_mpa} MPa</td><td>${a.tau_c_mpa} MPa</td><td>${a.one_way_shear_ratio}</td></tr>
+              <tr><td>3. Two-Way Shear (d/2)</td><td>${a.tau_p_mpa} MPa</td><td>${a.tau_p_allow_mpa} MPa</td><td>${a.two_way_shear_ratio}</td></tr>
+            </tbody>
+          </table>
+          <div class="footer-note">
+            Reinforcement: <strong>${a.num_bars_each_way} nos. Ø${a.bar_dia_mm} @ ${Math.round(a.bar_spacing_mm)} mm c/c</strong> | Flexure Ratio: <strong>${a.flexure_ratio}</strong> | Ld: <strong>${a.ld_safe ? 'SAFE' : 'FAIL'}</strong>
           </div>
         </div>
-        <div class="dim-bar">${a.footing_dimension}</div>
-        <div class="kpi-grid">
-          <div class="kpi"><div class="kpi-label">Width B</div><div class="kpi-val">${a.width_m.toFixed(2)} m</div></div>
-          <div class="kpi"><div class="kpi-label">Depth D</div><div class="kpi-val">${Math.round(a.depth_overall_mm)} mm</div></div>
-          <div class="kpi"><div class="kpi-label">Steel Ast</div><div class="kpi-val">${Math.round(a.ast_provided_mm2)} mm²</div></div>
-          <div class="kpi"><div class="kpi-label">Concrete Vol</div><div class="kpi-val">${a.concrete_volume_m3.toFixed(3)} m³</div><div class="kpi-sub">-${a.conc_save_pct}% vs Man</div></div>
-          <div class="kpi"><div class="kpi-label">Steel Wt</div><div class="kpi-val">${a.steel_weight_kg.toFixed(2)} kg</div><div class="kpi-sub">-${a.steel_save_pct}% vs Man</div></div>
-          <div class="kpi"><div class="kpi-label">Total Cost</div><div class="kpi-val">₹${Math.round(a.total_cost).toLocaleString()}</div><div class="kpi-sub">-${a.cost_save_pct}% vs Man</div></div>
-        </div>
-        <table>
-          <thead><tr><th>IS 456 Check</th><th>Actual</th><th>Allowable</th><th>Ratio</th></tr></thead>
-          <tbody>
-            <tr><td>1. Bearing Pressure</td><td>${a.gross_bearing_kpa} kPa</td><td>200 kPa</td><td>${a.bearing_ratio}</td></tr>
-            <tr><td>2. One-Way Shear (d)</td><td>${a.tau_v1_mpa} MPa</td><td>${a.tau_c_mpa} MPa</td><td>${a.one_way_shear_ratio}</td></tr>
-            <tr><td>3. Two-Way Shear (d/2)</td><td>${a.tau_p_mpa} MPa</td><td>${a.tau_p_allow_mpa} MPa</td><td>${a.two_way_shear_ratio}</td></tr>
-          </tbody>
-        </table>
-        <div class="footer-note">
-          Detailing: <strong>${a.num_bars_each_way} nos. Ø${a.bar_dia_mm} @ ${Math.round(a.bar_spacing_mm)} mm c/c</strong> | Ld: ${a.ld_safe ? 'SAFE' : 'FAIL'}
-        </div>
-      </div>
-    `).join('');
-    $('algoCards').innerHTML = cardsHtml;
+      `).join('');
 
-    const best = data.algorithms.find(x => x.is_best) || data.algorithms[1];
-    const m = data.manual, o = data.optimizer;
-    $('baselineTable').innerHTML = `
-      <thead><tr><th>Design Method</th><th>Dimension (B × B × D)</th><th>Concrete (m³)</th><th>Steel (kg)</th><th>Total Cost (INR)</th><th>IS 456 Status</th></tr></thead>
-      <tbody>
-        <tr><td>Conventional Manual (100/50 mm)</td><td>${m.footing_dimension}</td><td>${m.concrete_volume_m3}</td><td>${m.steel_weight_kg}</td><td>₹${Math.round(m.total_cost).toLocaleString()}</td><td>${m.is_safe ? 'SAFE' : 'UNSAFE'}</td></tr>
-        <tr><td>Exact IS 456 Grid Optimizer</td><td>${o.footing_dimension}</td><td>${o.concrete_volume_m3}</td><td>${o.steel_weight_kg}</td><td>₹${Math.round(o.total_cost).toLocaleString()}</td><td>${o.is_safe ? 'SAFE' : 'UNSAFE'}</td></tr>
-        <tr><td><strong>ML Best (${best.model_name})</strong></td><td><strong>${best.footing_dimension}</strong></td><td><strong>${best.concrete_volume_m3} (-${best.conc_save_pct}%)</strong></td><td><strong>${best.steel_weight_kg} (-${best.steel_save_pct}%)</strong></td><td><strong>₹${Math.round(best.total_cost).toLocaleString()} (-${best.cost_save_pct}%)</strong></td><td><strong>${best.is_safe ? 'SAFE' : 'UNSAFE'}</strong></td></tr>
-      </tbody>`;
+      const m = data.manual, o = data.optimizer;
+      const rows = [
+        {name: 'Conventional Manual (100/50 mm)', r: m, tag: ''},
+        {name: 'Exact IS 456 Grid Optimizer', r: o, tag: ''},
+        ...data.algorithms.map(a => ({name: a.model_name + (a.is_best ? ' [BEST]' : ''), r: a, tag: ` (-${a.cost_save_pct}%)`})),
+      ];
+      $('baselineTable').innerHTML = `
+        <thead><tr><th>Method</th><th>Dimension (B × B × D)</th><th>Concrete (m³)</th><th>Steel Vol (m³)</th><th>Steel Wt (kg)</th><th>Total Cost (INR)</th><th>Safe?</th></tr></thead>
+        <tbody>${rows.map(x => `<tr><td><strong>${x.name}</strong></td><td>${x.r.footing_dimension}</td><td>${x.r.concrete_volume_m3}</td><td>${x.r.steel_volume_m3}</td><td>${x.r.steel_weight_kg}</td><td>₹${Math.round(x.r.total_cost).toLocaleString()}${x.tag}</td><td>${x.r.is_safe ? 'SAFE' : 'UNSAFE'}</td></tr>`).join('')}</tbody>`;
 
-    drawSVGs(data.inputs, best);
+      destroyChart('costCmp'); destroyChart('matCmp');
+      const labels = ['Manual', 'Optimizer', 'ANN', 'RF', 'DT'];
+      const costs = [m.total_cost, o.total_cost, ...data.algorithms.map(a => a.total_cost)];
+      const concs = [m.concrete_volume_m3, o.concrete_volume_m3, ...data.algorithms.map(a => a.concrete_volume_m3)];
+      const steels = [m.steel_weight_kg, o.steel_weight_kg, ...data.algorithms.map(a => a.steel_weight_kg)];
+
+      charts['costCmp'] = new Chart($('costCompareChart'), {
+        type: 'bar',
+        data: { labels, datasets: [{ label: 'Total Cost (INR)', data: costs, backgroundColor: ['#64748b', '#0284c7', '#2563eb', '#059669', '#d97706'] }] },
+        options: { plugins: { title: { display: true, text: 'Total Cost Comparison (INR)' } } }
+      });
+      charts['matCmp'] = new Chart($('matCompareChart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Concrete (m³)', data: concs, backgroundColor: '#1d4ed8', yAxisID: 'y' },
+            { label: 'Steel (kg)', data: steels, backgroundColor: '#059669', yAxisID: 'y1' },
+          ]
+        },
+        options: {
+          plugins: { title: { display: true, text: 'Concrete Volume (m³) & Steel Weight (kg)' } },
+          scales: { y: { position: 'left', beginAtZero: true }, y1: { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false } } }
+        }
+      });
+
+      const best = data.algorithms.find(x => x.is_best) || data.algorithms[1];
+      drawSVGs(data.inputs, best);
     } catch (err) {
       $('algoCards').innerHTML = `<div class="algo-card"><strong>Error:</strong> ${err}</div>`;
     }
@@ -585,96 +648,159 @@
 
   function drawSVGs(inp, res) {
     const B = res.width_m * 1000, D = res.depth_overall_mm, d = res.effective_depth_mm, bc = inp.col_width_mm;
-    $('svgTitle').textContent = `Plan & Cross-Section (${res.model_name}): ${res.footing_dimension} | P = ${inp.axial_load_kn} kN, Col = ${bc}×${bc} mm`;
-    const scale = 220 / B;
-    const cx = 160, cy = 145, bw = B * scale, cw = bc * scale, pw = (bc + d) * scale;
+    $('svgTitle').textContent = `3. Plan & Cross-Section (${res.model_name}): ${res.footing_dimension} | P = ${inp.axial_load_kn} kN, Col = ${bc}×${bc} mm`;
+    const scale = 210 / B, cx = 160, cy = 142, bw = B * scale, cw = bc * scale, pw = (bc + d) * scale;
     const oneX = cx + (bc / 2 + d) * scale;
+    let mesh = '';
+    const nShow = Math.min(11, Math.max(5, res.num_bars_each_way));
+    for (let i = 0; i < nShow; i++) {
+      const off = -bw / 2 + 8 + (i / (nShow - 1)) * (bw - 16);
+      mesh += `<line x1="${cx-bw/2+8}" y1="${cy+off}" x2="${cx+bw/2-8}" y2="${cy+off}" stroke="#2563eb" stroke-width="0.7" opacity="0.55"/>`;
+      mesh += `<line x1="${cx+off}" y1="${cy-bw/2+8}" x2="${cx+off}" y2="${cy+bw/2-8}" stroke="#2563eb" stroke-width="0.7" opacity="0.55"/>`;
+    }
     $('svgPlan').innerHTML = `
       <svg viewBox="0 0 320 300" style="width:100%; background:#f8fbff; border:1px solid #dbeafe; border-radius:8px;">
-        <text x="160" y="18" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">PLAN VIEW (Shear Perimeters &amp; Mesh)</text>
-        <rect x="${cx-bw/2}" y="${cy-bw/2}" width="${bw}" height="${bw}" fill="#e2e8f0" stroke="#1e293b" stroke-width="2"/>
+        <text x="160" y="18" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0f172a">PLAN VIEW (Reinforcement &amp; Shear Perimeters)</text>
+        <rect x="${cx-bw/2}" y="${cy-bw/2}" width="${bw}" height="${bw}" fill="#f1f5f9" stroke="#1e293b" stroke-width="2"/>
+        ${mesh}
         <rect x="${cx-pw/2}" y="${cy-pw/2}" width="${pw}" height="${pw}" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,3"/>
         <line x1="${oneX}" y1="${cy-bw/2}" x2="${oneX}" y2="${cy+bw/2}" stroke="#d97706" stroke-width="1.6" stroke-dasharray="6,3"/>
-        <rect x="${cx-cw/2}" y="${cy-cw/2}" width="${cw}" height="${cw}" fill="#475569" stroke="#0f172a" stroke-width="1.5"/>
+        <rect x="${cx-cw/2}" y="${cy-cw/2}" width="${cw}" height="${cw}" fill="#64748b" stroke="#0f172a" stroke-width="1.6"/>
         <text x="${cx}" y="${cy+3}" text-anchor="middle" font-size="8" font-weight="bold" fill="#fff">${bc}×${bc}</text>
-        <text x="160" y="${cy+bw/2+18}" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e3a8a">B = ${res.width_m.toFixed(2)} m (${Math.round(B)} mm)</text>
+        <text x="160" y="${cy+bw/2+18}" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1e3a8a">B = ${res.width_m.toFixed(2)} m (${Math.round(B)} mm)</text>
         <text x="18" y="286" font-size="8.5" fill="#dc2626">-- Two-way shear (d/2)</text>
-        <text x="170" y="286" font-size="8.5" fill="#d97706">-. One-way shear (d)</text>
+        <text x="172" y="286" font-size="8.5" fill="#d97706">-. One-way shear (d)</text>
       </svg>`;
 
-    const fh = Math.max(36, D * scale * 1.4);
-    const fyTop = 185 - fh;
+    const fh = Math.max(42, D * scale * 1.45), fyTop = 185 - fh;
+    let arrows = '';
+    for (let i = 0; i < 7; i++) {
+      const ax = cx - bw / 2 + 12 + (i / 6) * (bw - 24);
+      arrows += `<line x1="${ax}" y1="214" x2="${ax}" y2="192" stroke="#059669" stroke-width="1.3"/><polygon points="${ax-3},196 ${ax+3},196 ${ax},190" fill="#059669"/>`;
+    }
     $('svgSection').innerHTML = `
       <svg viewBox="0 0 320 300" style="width:100%; background:#f8fbff; border:1px solid #dbeafe; border-radius:8px;">
-        <text x="160" y="18" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">CROSS-SECTION (Elevation &amp; Soil Pressure)</text>
-        <line x1="160" y1="34" x2="160" y2="${fyTop-55}" stroke="#dc2626" stroke-width="2.5"/>
-        <text x="170" y="48" font-size="10" font-weight="bold" fill="#dc2626">P = ${inp.axial_load_kn} kN</text>
-        <rect x="${cx-cw/2}" y="${fyTop-55}" width="${cw}" height="55" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>
-        <rect x="${cx-bw/2}" y="${fyTop}" width="${bw}" height="${fh}" fill="#cbd5e1" stroke="#1e293b" stroke-width="2"/>
-        <line x1="${cx-bw/2+8}" y1="178" x2="${cx+bw/2-8}" y2="178" stroke="#1d4ed8" stroke-width="2.8"/>
-        <line x1="${cx-bw/2}" y1="215" x2="${cx+bw/2}" y2="215" stroke="#059669" stroke-width="1.5"/>
-        <text x="160" y="232" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#059669">Net Upward Pressure qu = ${res.net_upward_pressure_kpa} kN/m²</text>
-        <text x="160" y="255" text-anchor="middle" font-size="9" font-weight="bold" fill="#1e3a8a">D = ${Math.round(D)} mm (d = ${Math.round(d)} mm)</text>
-        <text x="160" y="275" text-anchor="middle" font-size="8.5" fill="#334155">${res.num_bars_each_way} nos. Ø${res.bar_dia_mm} @ ${Math.round(res.bar_spacing_mm)} mm c/c | Cover = 30 mm</text>
+        <text x="160" y="18" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0f172a">CROSS-SECTION (Elevation &amp; Soil Pressure)</text>
+        <line x1="160" y1="34" x2="160" y2="${fyTop-50}" stroke="#dc2626" stroke-width="2.4"/>
+        <text x="168" y="48" font-size="9.5" font-weight="bold" fill="#dc2626">P = ${inp.axial_load_kn} kN</text>
+        <rect x="${cx-cw/2}" y="${fyTop-50}" width="${cw}" height="50" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>
+        <rect x="${cx-bw/2}" y="${fyTop}" width="${bw}" height="${fh}" fill="#e2e8f0" stroke="#1e293b" stroke-width="2"/>
+        <polyline points="${cx-bw/2+8},${fyTop+fh-16} ${cx-bw/2+8},${fyTop+fh-7} ${cx+bw/2-8},${fyTop+fh-7} ${cx+bw/2-8},${fyTop+fh-16}" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+        ${arrows}
+        <line x1="${cx-bw/2}" y1="214" x2="${cx+bw/2}" y2="214" stroke="#059669" stroke-width="1.4"/>
+        <text x="160" y="232" text-anchor="middle" font-size="9" font-weight="bold" fill="#059669">Net Upward Pressure qu = ${res.net_upward_pressure_kpa} kN/m²</text>
+        <text x="160" y="253" text-anchor="middle" font-size="9" font-weight="bold" fill="#1e3a8a">D = ${Math.round(D)} mm (d = ${Math.round(d)} mm)</text>
+        <text x="160" y="273" text-anchor="middle" font-size="8.2" fill="#334155">${res.num_bars_each_way} nos. Ø${res.bar_dia_mm} @ ${Math.round(res.bar_spacing_mm)} mm c/c | Cover = 30 mm</text>
       </svg>`;
   }
 
   async function loadMetrics() {
     const res = await fetch('/api/metrics');
     const data = await res.json();
-    $('bestBanner').textContent = `Best Performing Algorithm: ${data.best_model_name} (Train: ${data.n_train} | Test: ${data.n_test})`;
+    $('bestBanner').textContent = `Best Performing Algorithm: ${data.best_model_name} (Training: ${data.n_train} | Testing: ${data.n_test})`;
     const names = Object.keys(data.models);
     const rows = [];
     names.forEach(m => {
-      const info = data.models[m];
-      Object.entries(info.per_target).forEach(([tgt, t]) => {
+      Object.entries(data.models[m].per_target).forEach(([tgt, t]) => {
         rows.push(`<tr><td>${m}</td><td>${tgt}</td><td>${t.R2.toFixed(5)}</td><td>${t.MSE ?? '-'}</td><td>${t.RMSE.toFixed(4)}</td><td>${t.MAE.toFixed(4)}</td><td>${t.MAPE_pct.toFixed(2)}%</td></tr>`);
       });
     });
     $('metricsTable').innerHTML = `<thead><tr><th>Model</th><th>Target</th><th>R²</th><th>MSE</th><th>RMSE</th><th>MAE</th><th>MAPE %</th></tr></thead><tbody>${rows.join('')}</tbody>`;
 
+    destroyChart('r2'); destroyChart('mape');
     const labels = ['ANN', 'Random Forest', 'Decision Tree'];
-    const r2s = names.map(n => data.models[n].mean_R2);
-    const mapes = names.map(n => data.models[n].mean_MAPE_pct);
-    if (r2ChartObj) r2ChartObj.destroy();
-    if (mapeChartObj) mapeChartObj.destroy();
-    r2ChartObj = new Chart($('r2Chart'), {
+    charts['r2'] = new Chart($('r2Chart'), {
       type: 'bar',
-      data: { labels, datasets: [{ label: 'Mean R² (Higher is Better)', data: r2s, backgroundColor: ['#2563eb', '#059669', '#d97706'] }] },
+      data: { labels, datasets: [{ label: 'Mean R² (Higher is Better)', data: names.map(n => data.models[n].mean_R2), backgroundColor: ['#2563eb', '#059669', '#d97706'] }] },
       options: { scales: { y: { min: 0.99, max: 1.0 } } }
     });
-    mapeChartObj = new Chart($('mapeChart'), {
+    charts['mape'] = new Chart($('mapeChart'), {
       type: 'bar',
-      data: { labels, datasets: [{ label: 'Mean MAPE % (Lower is Better)', data: mapes, backgroundColor: ['#2563eb', '#059669', '#d97706'] }] },
+      data: { labels, datasets: [{ label: 'Mean MAPE % (Lower is Better)', data: names.map(n => data.models[n].mean_MAPE_pct), backgroundColor: ['#2563eb', '#059669', '#d97706'] }] },
       options: { scales: { y: { beginAtZero: true } } }
+    });
+
+    if (data.feature_importances) {
+      const fi = data.feature_importances;
+      if (fi['Random Forest (RF)']) {
+        destroyChart('fiRf');
+        charts['fiRf'] = new Chart($('fiRfChart'), {
+          type: 'bar',
+          data: { labels: Object.keys(fi['Random Forest (RF)']), datasets: [{ label: 'RF Feature Importance', data: Object.values(fi['Random Forest (RF)']), backgroundColor: '#059669' }] },
+          options: { indexAxis: 'y', scales: { x: { min: 0, max: 1 } } }
+        });
+      }
+      if (fi['Decision Tree (DT)']) {
+        destroyChart('fiDt');
+        charts['fiDt'] = new Chart($('fiDtChart'), {
+          type: 'bar',
+          data: { labels: Object.keys(fi['Decision Tree (DT)']), datasets: [{ label: 'DT Feature Importance', data: Object.values(fi['Decision Tree (DT)']), backgroundColor: '#d97706' }] },
+          options: { indexAxis: 'y', scales: { x: { min: 0, max: 1 } } }
+        });
+      }
+    }
+  }
+
+  async function loadParity() {
+    const tgt = $('parityTarget').value;
+    const res = await fetch('/api/parity?target=' + encodeURIComponent(tgt));
+    const data = await res.json();
+    const minV = Math.min(...data.y_true), maxV = Math.max(...data.y_true);
+    const configs = [
+      { key: 'pAnn', el: 'parityAnn', name: 'Artificial Neural Network (ANN)', title: 'ANN: Actual vs Predicted', col: '#2563eb' },
+      { key: 'pRf', el: 'parityRf', name: 'Random Forest (RF)', title: 'RF: Actual vs Predicted', col: '#059669' },
+      { key: 'pDt', el: 'parityDt', name: 'Decision Tree (DT)', title: 'DT: Actual vs Predicted', col: '#d97706' },
+    ];
+    configs.forEach(c => {
+      destroyChart(c.key);
+      const pts = data.y_true.map((yt, i) => ({ x: yt, y: data.predictions[c.name][i] }));
+      charts[c.key] = new Chart($(c.el), {
+        type: 'scatter',
+        data: {
+          datasets: [
+            { label: c.title, data: pts, backgroundColor: c.col, pointRadius: 2.5 },
+            { label: 'Ideal (y=x)', type: 'line', data: [{ x: minV, y: minV }, { x: maxV, y: maxV }], borderColor: '#dc2626', borderDash: [5, 4], pointRadius: 0, borderWidth: 1.5 }
+          ]
+        },
+        options: { scales: { x: { title: { display: true, text: 'Actual' } }, y: { title: { display: true, text: 'Predicted' } } } }
+      });
     });
   }
 
   async function loadDataset() {
-    const res = await fetch('/api/dataset?limit=25');
+    const res = await fetch('/api/dataset?limit=30');
     const data = await res.json();
-    $('dsSummary').textContent = `Showing first 25 of ${data.total_rows} IS 456:2000-verified optimal samples (${data.columns.length} columns).`;
-    const head = `<thead><tr>${data.columns.map(c => `<th>${c}</th>`).join('')}</tr></thead>`;
-    const body = `<tbody>${data.preview.map(r => `<tr>${data.columns.map(c => `<td>${r[c]}</td>`).join('')}</tr>`).join('')}</tbody>`;
-    $('datasetTable').innerHTML = head + body;
+    $('dsSummary').textContent = `Optimized Result Dataset shape: ${data.total_rows} rows × ${data.columns.length} columns (showing first 30 rows).`;
+    $('datasetTable').innerHTML = `<thead><tr>${data.columns.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${data.preview.map(r => `<tr>${data.columns.map(c => `<td>${r[c]}</td>`).join('')}</tr>`).join('')}</tbody>`;
   }
 
-  $('runBatchBtn').addEventListener('click', async () => {
-    const payload = {
-      load_step_kn: parseInt($('batchStep').value, 10),
-      col_width_mm: parseFloat($('batchCol').value),
-      snap_safe: $('snapSafe').checked,
-      auto_depth: $('autoDepth').checked,
-      depth_found_m: parseFloat($('manualDepth').value || '1.8'),
-      conc_rate: parseFloat($('concRate').value),
-      steel_rate: parseFloat($('steelRate').value),
-      exc_rate: parseFloat($('excRate').value),
-      form_rate: parseFloat($('formRate').value),
+  $('csvUpload').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const lines = reader.result.trim().split(/\r?\n/).slice(0, 26);
+      const rows = lines.map(l => l.split(','));
+      $('uploadPreviewTable').innerHTML = `<thead><tr>${rows[0].map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
     };
+    reader.readAsText(file);
+  });
+
+  $('runBatchBtn').addEventListener('click', async () => {
     const res = await fetch('/api/batch', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        load_step_kn: parseInt($('batchStep').value, 10),
+        col_width_mm: parseFloat($('batchCol').value),
+        snap_safe: $('snapSafe').checked,
+        auto_depth: $('autoDepth').checked,
+        depth_found_m: parseFloat($('manualDepth').value || '1.8'),
+        conc_rate: parseFloat($('concRate').value),
+        steel_rate: parseFloat($('steelRate').value),
+        exc_rate: parseFloat($('excRate').value),
+        form_rate: parseFloat($('formRate').value),
+      }),
     });
     const data = await res.json();
     lastBatchRows = data.rows;
@@ -687,15 +813,15 @@
     if (!lastBatchRows.length) return;
     const cols = Object.keys(lastBatchRows[0]);
     const csv = [cols.join(','), ...lastBatchRows.map(r => cols.map(c => r[c]).join(','))].join('\n');
-    const blob = new Blob([csv], {type: 'text/csv'});
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
+    a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));
     a.download = 'batch_footing_comparison.csv';
     a.click();
   });
 
   runDesign();
   loadMetrics();
+  loadParity();
   loadDataset();
 </script>
 </body>
