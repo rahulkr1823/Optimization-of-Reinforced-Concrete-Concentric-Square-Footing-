@@ -1,0 +1,22 @@
+model,target,R2,MSE,RMSE,MAE,MAPE_pct,train_time_s,infer_time_ms
+Artificial Neural Network (ANN),opt_width_m,0.99914,0.0004,0.0189,0.0154,0.552,0.968,1.691
+Artificial Neural Network (ANN),opt_depth_mm,0.99652,67.3936,8.2094,7.0078,1.176,0.968,1.691
+Artificial Neural Network (ANN),opt_ast_mm2,0.99886,1283.8476,35.8308,29.142,1.275,0.968,1.691
+Artificial Neural Network (ANN),concrete_vol_m3,0.99859,0.0195,0.1398,0.1129,2.553,0.968,1.691
+Artificial Neural Network (ANN),steel_vol_m3,0.99883,0.0,0.0003,0.0002,1.786,0.968,1.691
+Artificial Neural Network (ANN),steel_weight_kg,0.99879,6.7337,2.5949,1.9171,1.83,0.968,1.691
+Artificial Neural Network (ANN),opt_cost_inr,0.99865,1312631.3513,1145.7012,917.7527,2.299,0.968,1.691
+Random Forest (RF),opt_width_m,0.99958,0.0002,0.0132,0.0086,0.299,0.443,79.036
+Random Forest (RF),opt_depth_mm,0.99582,80.9821,8.999,6.7824,1.144,0.443,79.036
+Random Forest (RF),opt_ast_mm2,0.99845,1748.5258,41.8154,31.5338,1.313,0.443,79.036
+Random Forest (RF),concrete_vol_m3,0.99908,0.0128,0.1131,0.0818,1.499,0.443,79.036
+Random Forest (RF),steel_vol_m3,0.99893,0.0,0.0003,0.0002,1.488,0.443,79.036
+Random Forest (RF),steel_weight_kg,0.99893,5.9801,2.4454,1.7285,1.487,0.443,79.036
+Random Forest (RF),opt_cost_inr,0.99935,626081.9043,791.2534,573.803,1.196,0.443,79.036
+Decision Tree (DT),opt_width_m,0.99931,0.0003,0.0169,0.0086,0.303,0.005,0.278
+Decision Tree (DT),opt_depth_mm,0.99305,134.4577,11.5956,7.1825,1.23,0.005,0.278
+Decision Tree (DT),opt_ast_mm2,0.9978,2481.5204,49.8149,37.9013,1.633,0.005,0.278
+Decision Tree (DT),concrete_vol_m3,0.99855,0.0201,0.1418,0.0879,1.679,0.005,0.278
+Decision Tree (DT),steel_vol_m3,0.99852,0.0,0.0004,0.0003,1.833,0.005,0.278
+Decision Tree (DT),steel_weight_kg,0.99852,8.2854,2.8784,2.0514,1.832,0.005,0.278
+Decision Tree (DT),opt_cost_inr,0.99896,1010179.3395,1005.0768,664.7098,1.41,0.005,0.278

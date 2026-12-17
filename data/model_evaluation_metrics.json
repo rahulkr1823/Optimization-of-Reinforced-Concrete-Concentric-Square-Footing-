@@ -1,0 +1,181 @@
+{
+  "best_model_name": "Random Forest (RF)",
+  "n_train": 1004,
+  "n_test": 252,
+  "models": {
+    "Artificial Neural Network (ANN)": {
+      "mean_R2": 0.99848,
+      "mean_MSE": 187712.7637,
+      "mean_MAPE_pct": 1.639,
+      "train_time_s": 0.968,
+      "infer_time_ms": 1.691,
+      "per_target": {
+        "opt_width_m": {
+          "R2": 0.99914,
+          "MSE": 0.0004,
+          "RMSE": 0.0189,
+          "MAE": 0.0154,
+          "MAPE_pct": 0.552
+        },
+        "opt_depth_mm": {
+          "R2": 0.99652,
+          "MSE": 67.3936,
+          "RMSE": 8.2094,
+          "MAE": 7.0078,
+          "MAPE_pct": 1.176
+        },
+        "opt_ast_mm2": {
+          "R2": 0.99886,
+          "MSE": 1283.8476,
+          "RMSE": 35.8308,
+          "MAE": 29.142,
+          "MAPE_pct": 1.275
+        },
+        "concrete_vol_m3": {
+          "R2": 0.99859,
+          "MSE": 0.0195,
+          "RMSE": 0.1398,
+          "MAE": 0.1129,
+          "MAPE_pct": 2.553
+        },
+        "steel_vol_m3": {
+          "R2": 0.99883,
+          "MSE": 0.0,
+          "RMSE": 0.0003,
+          "MAE": 0.0002,
+          "MAPE_pct": 1.786
+        },
+        "steel_weight_kg": {
+          "R2": 0.99879,
+          "MSE": 6.7337,
+          "RMSE": 2.5949,
+          "MAE": 1.9171,
+          "MAPE_pct": 1.83
+        },
+        "opt_cost_inr": {
+          "R2": 0.99865,
+          "MSE": 1312631.3513,
+          "RMSE": 1145.7012,
+          "MAE": 917.7527,
+          "MAPE_pct": 2.299
+        }
+      }
+    },
+    "Random Forest (RF)": {
+      "mean_R2": 0.99859,
+      "mean_MSE": 89702.4865,
+      "mean_MAPE_pct": 1.204,
+      "train_time_s": 0.443,
+      "infer_time_ms": 79.036,
+      "per_target": {
+        "opt_width_m": {
+          "R2": 0.99958,
+          "MSE": 0.0002,
+          "RMSE": 0.0132,
+          "MAE": 0.0086,
+          "MAPE_pct": 0.299
+        },
+        "opt_depth_mm": {
+          "R2": 0.99582,
+          "MSE": 80.9821,
+          "RMSE": 8.999,
+          "MAE": 6.7824,
+          "MAPE_pct": 1.144
+        },
+        "opt_ast_mm2": {
+          "R2": 0.99845,
+          "MSE": 1748.5258,
+          "RMSE": 41.8154,
+          "MAE": 31.5338,
+          "MAPE_pct": 1.313
+        },
+        "concrete_vol_m3": {
+          "R2": 0.99908,
+          "MSE": 0.0128,
+          "RMSE": 0.1131,
+          "MAE": 0.0818,
+          "MAPE_pct": 1.499
+        },
+        "steel_vol_m3": {
+          "R2": 0.99893,
+          "MSE": 0.0,
+          "RMSE": 0.0003,
+          "MAE": 0.0002,
+          "MAPE_pct": 1.488
+        },
+        "steel_weight_kg": {
+          "R2": 0.99893,
+          "MSE": 5.9801,
+          "RMSE": 2.4454,
+          "MAE": 1.7285,
+          "MAPE_pct": 1.487
+        },
+        "opt_cost_inr": {
+          "R2": 0.99935,
+          "MSE": 626081.9043,
+          "RMSE": 791.2534,
+          "MAE": 573.803,
+          "MAPE_pct": 1.196
+        }
+      }
+    },
+    "Decision Tree (DT)": {
+      "mean_R2": 0.99781,
+      "mean_MSE": 144686.2319,
+      "mean_MAPE_pct": 1.417,
+      "train_time_s": 0.005,
+      "infer_time_ms": 0.278,
+      "per_target": {
+        "opt_width_m": {
+          "R2": 0.99931,
+          "MSE": 0.0003,
+          "RMSE": 0.0169,
+          "MAE": 0.0086,
+          "MAPE_pct": 0.303
+        },
+        "opt_depth_mm": {
+          "R2": 0.99305,
+          "MSE": 134.4577,
+          "RMSE": 11.5956,
+          "MAE": 7.1825,
+          "MAPE_pct": 1.23
+        },
+        "opt_ast_mm2": {
+          "R2": 0.9978,
+          "MSE": 2481.5204,
+          "RMSE": 49.8149,
+          "MAE": 37.9013,
+          "MAPE_pct": 1.633
+        },
+        "concrete_vol_m3": {
+          "R2": 0.99855,
+          "MSE": 0.0201,
+          "RMSE": 0.1418,
+          "MAE": 0.0879,
+          "MAPE_pct": 1.679
+        },
+        "steel_vol_m3": {
+          "R2": 0.99852,
+          "MSE": 0.0,
+          "RMSE": 0.0004,
+          "MAE": 0.0003,
+          "MAPE_pct": 1.833
+        },
+        "steel_weight_kg": {
+          "R2": 0.99852,
+          "MSE": 8.2854,
+          "RMSE": 2.8784,
+          "MAE": 2.0514,
+          "MAPE_pct": 1.832
+        },
+        "opt_cost_inr": {
+          "R2": 0.99896,
+          "MSE": 1010179.3395,
+          "RMSE": 1005.0768,
+          "MAE": 664.7098,
+          "MAPE_pct": 1.41
+        }
+      }
+    }
+  }
+}
