@@ -147,6 +147,7 @@ class BatchRequest(BaseModel):
 
 
 @app.get("/", response_class=HTMLResponse)
+@app.get("/app.py", response_class=HTMLResponse)
 def serve_home() -> HTMLResponse:
     if not STATIC_HTML_PATH.exists():
         return HTMLResponse("<h1>Frontend not found</h1>", status_code=404)
