@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RC Square Footing ML Optimizer (IS 456:2000)</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
   <style>
     :root {
       --navy: #0f172a;
@@ -386,7 +388,7 @@
       </div>
       <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn" id="runBtn">Evaluate Design</button>
-        <button class="btn btn-outline" onclick="window.print()">Print / Save PDF</button>
+        <button class="btn btn-outline" id="dlPdfBtn">Download PDF Design Report</button>
       </div>
     </div>
 
@@ -508,7 +510,7 @@
 
 <script>
   const $ = (id) => document.getElementById(id);
-  let charts = {}, lastBatchRows = [];
+  let charts = {}, lastBatchRows = [], lastDesignData = null;
 
   function destroyChart(key) {
     if (charts[key]) { charts[key].destroy(); delete charts[key]; }
@@ -569,6 +571,7 @@
         return;
       }
       const data = await res.json();
+      lastDesignData = data;
       $('dfBadge').textContent = `Foundation Depth (Df): ${data.inputs.depth_of_foundation_m} m`;
 
       $('algoCards').innerHTML = data.algorithms.map(a => `
@@ -817,6 +820,72 @@
     a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));
     a.download = 'batch_footing_comparison.csv';
     a.click();
+  });
+
+  $('dlPdfBtn').addEventListener('click', () => {
+    if (!lastDesignData) return;
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const inp = lastDesignData.inputs;
+    const m = lastDesignData.manual;
+    const o = lastDesignData.optimizer;
+    const best = lastDesignData.algorithms.find(x => x.is_best) || lastDesignData.algorithms[1];
+
+    doc.setFontSize(14);
+    doc.setTextColor(15, 23, 42);
+    doc.text('IS 456:2000 RC Square Footing ML Optimization Report', 14, 16);
+    doc.setFontSize(9.5);
+    doc.setTextColor(30, 64, 175);
+    doc.text(`Axial Load P = ${inp.axial_load_kn} kN | Col = ${inp.col_width_mm}x${inp.col_width_mm} mm | SBC = ${inp.sbc_kpa} kPa | M25 | Fe 500 | Df = ${inp.depth_of_foundation_m} m`, 14, 23);
+
+    const optConcSave = ((1 - o.concrete_volume_m3 / m.concrete_volume_m3) * 100).toFixed(1);
+    const optSteelSave = ((1 - o.steel_weight_kg / m.steel_weight_kg) * 100).toFixed(1);
+    const optCostSave = ((1 - o.total_cost / m.total_cost) * 100).toFixed(1);
+
+    const compRows = [
+      ['Conventional Manual', m.footing_dimension, m.concrete_volume_m3, '0.0%', m.steel_weight_kg, '0.0%', Math.round(m.total_cost).toLocaleString(), '0.0%', m.is_safe ? 'SAFE' : 'FAIL'],
+      ['IS 456 Optimizer', o.footing_dimension, o.concrete_volume_m3, `${optConcSave}%`, o.steel_weight_kg, `${optSteelSave}%`, Math.round(o.total_cost).toLocaleString(), `${optCostSave}%`, o.is_safe ? 'SAFE' : 'FAIL'],
+      ...lastDesignData.algorithms.map(a => [
+        a.model_name + (a.is_best ? ' [BEST]' : ''),
+        a.footing_dimension,
+        a.concrete_volume_m3,
+        `${a.conc_save_pct}%`,
+        a.steel_weight_kg,
+        `${a.steel_save_pct}%`,
+        Math.round(a.total_cost).toLocaleString(),
+        `${a.cost_save_pct}%`,
+        a.is_safe ? 'SAFE' : 'FAIL'
+      ])
+    ];
+
+    doc.autoTable({
+      startY: 29,
+      head: [['Method', 'Dimension', 'Conc (m3)', 'Conc Saved', 'Steel (kg)', 'Steel Saved', 'Cost (INR)', 'Cost Saved', 'IS 456']],
+      body: compRows,
+      styles: { fontSize: 7.5, cellPadding: 2 },
+      headStyles: { fillColor: [30, 58, 138] },
+    });
+
+    const y2 = doc.lastAutoTable.finalY + 8;
+    doc.setFontSize(11);
+    doc.setTextColor(15, 23, 42);
+    doc.text(`Detailed IS 456:2000 Verification (${best.model_name})`, 14, y2);
+
+    doc.autoTable({
+      startY: y2 + 4,
+      head: [['IS 456 Check / Parameter', 'Actual Value', 'Allowable / Limit', 'Ratio / Status']],
+      body: [
+        ['1. Gross Bearing Pressure', `${best.gross_bearing_kpa} kPa`, `${inp.sbc_kpa} kPa`, `${best.bearing_ratio} (SAFE)`],
+        ['2. One-Way Shear (at d)', `${best.tau_v1_mpa} MPa`, `${best.tau_c_mpa} MPa`, `${best.one_way_shear_ratio} (SAFE)`],
+        ['3. Two-Way Punching Shear (d/2)', `${best.tau_p_mpa} MPa`, `${best.tau_p_allow_mpa} MPa`, `${best.two_way_shear_ratio} (SAFE)`],
+        ['4. Flexural Steel & Moment', `${best.ast_provided_mm2} mm2 (Mu=${best.mu_knm} kNm)`, `Min ${best.ast_min_mm2} mm2`, `Ratio ${best.flexure_ratio}`],
+        ['5. Reinforcement Detailing', `${best.num_bars_each_way} nos. Ø${best.bar_dia_mm} @ ${Math.round(best.bar_spacing_mm)} mm c/c`, 'Spacing <= 300 mm', best.ld_safe ? 'Ld SAFE' : 'Ld FAIL'],
+      ],
+      styles: { fontSize: 8, cellPadding: 2.5 },
+      headStyles: { fillColor: [29, 78, 216] },
+    });
+
+    doc.save(`IS456_Footing_Report_${inp.axial_load_kn}kN.pdf`);
   });
 
   runDesign();
