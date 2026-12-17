@@ -13,21 +13,22 @@
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
   <style>
     :root {
-      --charcoal: #101820;
-      --navy: #0B1F33;
-      --teal: #176B70;
-      --copper: #C58D52;
-      --concrete: #B8C2C5;
+      --midnight: #07111F;
+      --midnight-2: #0D1C30;
+      --cyan: #22D3EE;
+      --royal: #2563EB;
+      --amber: #F5B45B;
+      --silver: #B8C5D1;
+      --ice: #F0F9FF;
       --soil: #927252;
-      --ivory: #F5F2EB;
-      --border: rgba(16, 24, 32, 0.12);
-      --border-strong: rgba(16, 24, 32, 0.22);
-      --text-main: #101820;
-      --text-muted: #4A5A66;
-      --green-bg: #DCFCE7;
-      --green-tx: #166534;
-      --red-bg: #FEE2E2;
-      --red-tx: #991B1B;
+      --border: rgba(34, 211, 238, 0.22);
+      --border-strong: rgba(184, 197, 209, 0.34);
+      --text-main: #F0F9FF;
+      --text-muted: #9FB2C4;
+      --green-bg: rgba(16, 185, 129, 0.18);
+      --green-tx: #6EE7B7;
+      --red-bg: rgba(239, 68, 68, 0.18);
+      --red-tx: #FCA5A5;
       --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
       --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
@@ -37,7 +38,7 @@
     body {
       margin: 0;
       font-family: var(--sans);
-      background: linear-gradient(180deg, #E3EAEF 0%, #ECE9E1 100%);
+      background: radial-gradient(circle at 75% 25%, #0F233D 0%, #07111F 68%);
       color: var(--text-main);
       font-size: 13.5px;
       -webkit-font-smoothing: antialiased;
@@ -55,11 +56,7 @@
       z-index: 0;
       pointer-events: none;
     }
-    #constructionCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
+    #constructionCanvas { width: 100%; height: 100%; display: block; }
 
     /* Top Scroll Timeline Progress Bar */
     #scrollProgress {
@@ -68,11 +65,11 @@
       left: 0;
       height: 3px;
       width: 0%;
-      background: linear-gradient(90deg, var(--teal), var(--copper), #0F766E);
+      background: linear-gradient(90deg, var(--royal), var(--cyan), var(--amber));
       z-index: 9999;
     }
 
-    /* Minimalist purely visual stage indicator dots on far right */
+    /* Minimalist stage indicator dots on far right */
     .stage-dots {
       position: fixed;
       right: 14px;
@@ -83,25 +80,26 @@
       gap: 7px;
       z-index: 20;
       pointer-events: none;
-      background: rgba(255, 255, 255, 0.55);
-      backdrop-filter: blur(8px);
+      background: rgba(7, 17, 31, 0.55);
+      backdrop-filter: blur(4px);
       padding: 8px 5px;
       border-radius: 999px;
-      border: 1px solid rgba(16, 24, 32, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.25);
     }
     .stage-dot {
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: rgba(16, 24, 32, 0.25);
+      background: rgba(184, 197, 209, 0.28);
       transition: transform 0.25s, background 0.25s;
     }
     .stage-dot.active {
-      background: var(--copper);
+      background: var(--cyan);
       transform: scale(1.45);
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.7);
     }
 
-    /* Foreground Hybrid Shell (Sidebar + Asymmetric Content Column) */
+    /* Foreground Hybrid Shell */
     .layout {
       position: relative;
       z-index: 2;
@@ -110,23 +108,21 @@
       min-height: 100vh;
       align-items: start;
     }
-    @media (max-width: 980px) {
-      .layout { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
 
-    /* Frosted Architectural Sidebar */
+    /* Translucent Structural-Tech Sidebar (72% opacity, 6px blur) */
     .sidebar {
       position: sticky;
       top: 0;
       min-height: 100vh;
-      background: rgba(250, 248, 243, 0.88);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(7, 17, 31, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       border-right: 1px solid var(--border);
       padding: 18px 14px 22px 14px;
       display: flex;
       flex-direction: column;
-      box-shadow: 4px 0 24px rgba(16, 24, 32, 0.06);
+      box-shadow: 4px 0 28px rgba(0, 0, 0, 0.35);
     }
     @media (max-width: 980px) { .sidebar { position: relative; min-height: auto; } }
     .sidebar-brand {
@@ -135,102 +131,91 @@
       gap: 9px;
       font-size: 0.94rem;
       font-weight: 800;
-      color: var(--charcoal);
+      color: var(--ice);
       margin: 0 0 14px 0;
       padding-bottom: 10px;
-      border-bottom: 2px solid var(--border);
+      border-bottom: 1px solid var(--border);
     }
     .sidebar-dot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--teal), var(--copper));
-      box-shadow: 0 0 0 3px rgba(23, 107, 112, 0.16);
+      background: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.22);
       flex-shrink: 0;
     }
     .side-box {
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--teal);
-      border-radius: 11px;
+      background: rgba(13, 28, 48, 0.58);
+      border: 1px solid rgba(184, 197, 209, 0.16);
+      border-left: 2.5px solid var(--cyan);
+      border-radius: 10px;
       padding: 12px;
       margin-bottom: 12px;
-      box-shadow: 0 4px 14px -6px rgba(16, 24, 32, 0.08);
     }
     .side-box h3 {
-      font-size: 0.7rem;
+      font-size: 0.69rem;
       text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--teal);
+      letter-spacing: 0.08em;
+      color: var(--cyan);
       margin: 0 0 9px 0;
       font-weight: 800;
     }
     .field { margin-bottom: 9px; }
     .field:last-child { margin-bottom: 0; }
-    .field label { display: block; font-size: 0.74rem; font-weight: 600; color: var(--charcoal); margin-bottom: 3px; }
+    .field label { display: block; font-size: 0.74rem; font-weight: 600; color: var(--silver); margin-bottom: 3px; }
     .field input[type="number"], .field select {
       width: 100%;
       padding: 6px 9px;
-      border: 1px solid var(--border-strong);
+      border: 1px solid rgba(184, 197, 209, 0.28);
       border-radius: 7px;
       font-size: 0.84rem;
       font-family: var(--mono);
       font-weight: 600;
-      background: #FFFFFF;
-      color: var(--charcoal);
+      background: rgba(7, 17, 31, 0.75);
+      color: var(--ice);
       transition: border-color 0.18s, box-shadow 0.18s;
     }
     .field input[type="number"]:focus, .field select:focus {
       outline: none;
-      border-color: var(--teal);
-      box-shadow: 0 0 0 3px rgba(23, 107, 112, 0.14);
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18);
     }
     .fixed-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .fixed-chip {
-      background: var(--ivory);
-      border: 1px solid var(--border);
+      background: rgba(7, 17, 31, 0.55);
+      border: 1px solid rgba(184, 197, 209, 0.18);
       border-radius: 7px;
       padding: 6px 7px;
     }
     .fixed-chip span { display: block; color: var(--text-muted); font-size: 0.64rem; font-weight: 600; }
-    .fixed-chip strong { color: var(--charcoal); font-family: var(--mono); font-size: 0.76rem; }
-    .sidebar-deco { margin-top: auto; padding-top: 10px; opacity: 0.65; display: flex; justify-content: center; }
+    .fixed-chip strong { color: var(--ice); font-family: var(--mono); font-size: 0.76rem; }
+    .sidebar-deco { margin-top: auto; padding-top: 10px; opacity: 0.75; display: flex; justify-content: center; }
 
-    /* Main Column: Asymmetric width on wide screens so the live 3D construction site breathes on the right & between sections */
-    .main {
-      padding: 20px 34px 70px 26px;
-      min-width: 0;
-    }
-    .content-track {
-      max-width: 780px;
-    }
-    @media (min-width: 1500px) {
-      .content-track { max-width: 860px; }
-    }
+    /* Main Column */
+    .main { padding: 20px 34px 70px 26px; min-width: 0; }
+    .content-track { max-width: 780px; }
+    @media (min-width: 1500px) { .content-track { max-width: 860px; } }
 
-    /* Scenic Spacers allow the continuous 3D site to shine cleanly between foreground milestones */
-    .scene-gap {
-      height: 110px;
-      pointer-events: none;
-    }
+    .scene-gap { height: 110px; pointer-events: none; }
     @media (max-width: 980px) { .scene-gap { height: 48px; } }
 
-    /* Hero Section */
+    /* Hero Section (58% opacity, 6px blur, illuminated CAD border) */
     .hero {
-      background: rgba(16, 24, 32, 0.90);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      color: #FFFFFF;
-      border-radius: 16px;
+      position: relative;
+      background: linear-gradient(135deg, rgba(7, 17, 31, 0.62) 0%, rgba(13, 28, 48, 0.52) 100%);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: var(--ice);
+      border-radius: 14px;
       padding: 26px 28px 48px 28px;
-      box-shadow: 0 20px 44px -12px rgba(16, 24, 32, 0.35);
-      border: 1px solid rgba(184, 194, 197, 0.24);
+      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(34, 211, 238, 0.28);
     }
     .hero-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .hero-pill {
-      background: rgba(23, 107, 112, 0.35);
-      border: 1px solid rgba(184, 194, 197, 0.38);
-      color: #F5F2EB;
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.42);
+      color: var(--ice);
       font-size: 0.7rem;
       font-weight: 700;
       padding: 4px 11px;
@@ -238,8 +223,8 @@
       letter-spacing: 0.04em;
     }
     .hero-pill:nth-child(2) {
-      background: rgba(197, 141, 82, 0.26);
-      border-color: rgba(197, 141, 82, 0.58);
+      background: rgba(245, 180, 91, 0.16);
+      border-color: rgba(245, 180, 91, 0.5);
       color: #FDE68A;
     }
     .hero h1 {
@@ -249,76 +234,68 @@
       line-height: 1.24;
       letter-spacing: -0.02em;
       color: #FFFFFF;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
     }
-    .hero p {
-      margin: 0;
-      font-size: 0.88rem;
-      color: var(--concrete);
-      line-height: 1.5;
-    }
+    .hero p { margin: 0; font-size: 0.88rem; color: var(--silver); line-height: 1.5; }
 
-    /* 4 Fixed Parameter Cards */
+    /* 4 Fixed Parameter Cards (42% opacity, 4px blur — 3D site visible right through) */
     .stats-strip {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 10px;
-      margin: -32px 14px 18px 14px;
+      margin: -30px 14px 18px 14px;
       position: relative;
       z-index: 4;
     }
     @media (max-width: 820px) { .stats-strip { grid-template-columns: repeat(2, 1fr); } }
     .stat-card {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-top: 3px solid var(--teal);
-      border-radius: 12px;
+      background: rgba(7, 17, 31, 0.44);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: 1px solid rgba(184, 197, 209, 0.22);
+      border-top: 2.5px solid var(--cyan);
+      border-radius: 10px;
       padding: 10px 12px;
-      box-shadow: 0 10px 24px -8px rgba(16, 24, 32, 0.16);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    .stat-card:nth-child(2) { border-top-color: var(--copper); }
-    .stat-card:nth-child(3) { border-top-color: var(--charcoal); }
-    .stat-card:nth-child(4) { border-top-color: var(--soil); }
-    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 14px 28px -8px rgba(16, 24, 32, 0.2); }
+    .stat-card:nth-child(2) { border-top-color: var(--amber); }
+    .stat-card:nth-child(3) { border-top-color: var(--royal); }
+    .stat-card:nth-child(4) { border-top-color: #10B981; }
+    .stat-card:hover { transform: translateY(-3px); border-color: rgba(34, 211, 238, 0.55); }
     .stat-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
     .stat-icon { width: 19px; height: 19px; flex-shrink: 0; }
-    .stat-lbl { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
-    .stat-val { font-family: var(--mono); font-size: 0.94rem; font-weight: 700; color: var(--charcoal); margin-top: 4px; }
-    .stat-sub { font-size: 0.66rem; color: var(--teal); font-weight: 600; margin-top: 2px; }
+    .stat-lbl { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--silver); }
+    .stat-val { font-family: var(--mono); font-size: 0.94rem; font-weight: 700; color: var(--ice); margin-top: 4px; }
+    .stat-sub { font-size: 0.66rem; color: var(--cyan); font-weight: 600; margin-top: 2px; }
 
-    /* Configure Loading & Geometry Card */
+    /* Configure Loading & Geometry Card (60% opacity, 6px blur) */
     .input-stage {
-      background: rgba(255, 255, 255, 0.93);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-top: 3.5px solid var(--copper);
-      border-radius: 14px;
+      background: rgba(7, 17, 31, 0.60);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(245, 180, 91, 0.28);
+      border-top: 3px solid var(--amber);
+      border-radius: 12px;
       padding: 20px 22px;
-      box-shadow: 0 14px 30px -10px rgba(16, 24, 32, 0.14);
+      box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.45);
     }
-    .input-card-title {
-      font-size: 0.95rem;
-      font-weight: 800;
-      color: var(--charcoal);
-      margin: 0 0 14px 0;
-      text-align: center;
-    }
+    .input-card-title { font-size: 0.95rem; font-weight: 800; color: var(--ice); margin: 0 0 14px 0; text-align: center; }
     .input-card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     @media (max-width: 680px) { .input-card-grid { grid-template-columns: 1fr; } }
-    .eng-field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--teal); margin-bottom: 5px; }
+    .eng-field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--cyan); margin-bottom: 5px; }
     .eng-input-wrap {
       display: flex;
       align-items: center;
-      border: 1.5px solid var(--border-strong);
+      border: 1.5px solid rgba(184, 197, 209, 0.30);
       border-radius: 9px;
-      background: #FFFFFF;
+      background: rgba(7, 17, 31, 0.72);
       overflow: hidden;
       transition: border-color 0.18s, box-shadow 0.18s;
     }
     .eng-input-wrap:focus-within {
-      border-color: var(--teal);
-      box-shadow: 0 0 0 3px rgba(23, 107, 112, 0.16);
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.20);
     }
     .eng-input-wrap input {
       border: none;
@@ -328,17 +305,17 @@
       font-family: var(--mono);
       font-size: 1.04rem;
       font-weight: 700;
-      color: var(--charcoal);
+      color: var(--ice);
       outline: none;
     }
     .unit-badge {
-      background: var(--ivory);
-      color: var(--charcoal);
+      background: rgba(34, 211, 238, 0.12);
+      color: var(--cyan);
       font-family: var(--mono);
       font-size: 0.76rem;
       font-weight: 700;
       padding: 9px 11px;
-      border-left: 1px solid var(--border-strong);
+      border-left: 1px solid rgba(184, 197, 209, 0.22);
     }
     .range-hint { font-size: 0.71rem; color: var(--text-muted); margin-top: 4px; font-family: var(--mono); }
 
@@ -351,31 +328,31 @@
       margin-top: 14px;
       font-size: 0.75rem;
       font-weight: 600;
-      color: var(--charcoal);
+      color: var(--silver);
     }
-    .flow-step { background: var(--ivory); border: 1px solid var(--border); padding: 4px 11px; border-radius: 999px; }
-    .flow-arrow { color: var(--copper); font-weight: 800; }
+    .flow-step { background: rgba(13, 28, 48, 0.7); border: 1px solid rgba(184, 197, 209, 0.22); padding: 4px 11px; border-radius: 999px; color: var(--ice); }
+    .flow-arrow { color: var(--amber); font-weight: 800; }
     .scroll-pill-wrap { text-align: center; margin-top: 10px; }
     .scroll-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: var(--charcoal);
-      border: 1px solid rgba(197, 141, 82, 0.45);
-      color: var(--ivory);
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.42);
+      color: var(--ice);
       padding: 6px 14px;
       border-radius: 999px;
       font-size: 0.74rem;
       font-weight: 700;
       text-decoration: none;
     }
-    .scroll-pill:hover { background: var(--teal); }
+    .scroll-pill:hover { background: rgba(34, 211, 238, 0.26); }
 
     /* Tabs & Buttons */
     .btn {
-      background: linear-gradient(135deg, var(--charcoal), var(--teal));
+      background: linear-gradient(135deg, var(--royal), #0EA5E9);
       color: #FFFFFF;
-      border: 1px solid rgba(197, 141, 82, 0.4);
+      border: 1px solid rgba(34, 211, 238, 0.45);
       border-radius: 9px;
       padding: 10px 18px;
       font-size: 0.84rem;
@@ -383,18 +360,18 @@
       cursor: pointer;
       transition: transform 0.15s ease, box-shadow 0.2s ease;
     }
-    .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px -4px rgba(16, 24, 32, 0.28); }
-    .btn-outline { background: #FFFFFF; color: var(--charcoal); border: 1.5px solid var(--border-strong); }
-    .btn-outline:hover { background: var(--ivory); }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 22px -4px rgba(34, 211, 238, 0.35); }
+    .btn-outline { background: rgba(7, 17, 31, 0.75); color: var(--ice); border: 1.5px solid var(--border); }
+    .btn-outline:hover { background: rgba(34, 211, 238, 0.14); }
 
     .tabs {
       display: flex;
       flex-wrap: wrap;
       gap: 5px;
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(10px);
+      background: rgba(7, 17, 31, 0.78);
+      backdrop-filter: blur(6px);
       padding: 6px 8px 0 8px;
-      border-radius: 12px 12px 0 0;
+      border-radius: 10px 10px 0 0;
       border: 1px solid var(--border);
       border-bottom: 2px solid var(--border);
       margin-bottom: 16px;
@@ -405,21 +382,21 @@
       padding: 8px 12px;
       font-size: 0.8rem;
       font-weight: 600;
-      color: var(--text-muted);
+      color: var(--silver);
       cursor: pointer;
       border-bottom: 3px solid transparent;
       margin-bottom: -2px;
     }
     .tab-btn.active {
-      color: var(--charcoal);
-      border-bottom-color: var(--teal);
-      background: #FFFFFF;
+      color: var(--cyan);
+      border-bottom-color: var(--cyan);
+      background: rgba(13, 28, 48, 0.85);
       border-radius: 8px 8px 0 0;
     }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* ML Cards */
+    /* ML Result Cards (64% opacity, 6px blur) */
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -431,71 +408,74 @@
     .algo-card {
       display: flex;
       flex-direction: column;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-top: 3.5px solid var(--teal);
-      border-radius: 13px;
+      background: rgba(7, 17, 31, 0.64);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(184, 197, 209, 0.22);
+      border-top: 3px solid var(--cyan);
+      border-radius: 12px;
       padding: 13px 13px;
-      box-shadow: 0 10px 24px -8px rgba(16, 24, 32, 0.14);
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.4);
     }
     .algo-card.best {
-      border: 2px solid var(--teal);
-      border-top: 4px solid var(--copper);
-      box-shadow: 0 14px 28px -8px rgba(23, 107, 112, 0.24);
+      border: 1.5px solid rgba(34, 211, 238, 0.55);
+      border-top: 3.5px solid var(--amber);
+      box-shadow: 0 14px 32px -8px rgba(34, 211, 238, 0.22);
     }
     .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; min-height: 36px; }
     .card-title-wrap { display: flex; align-items: center; gap: 6px; }
     .algo-emblem { width: 18px; height: 18px; flex-shrink: 0; }
-    .card-title { font-size: 0.87rem; font-weight: 700; color: var(--charcoal); }
+    .card-title { font-size: 0.87rem; font-weight: 700; color: var(--ice); }
     .badge { font-size: 0.64rem; font-weight: 700; padding: 3px 7px; border-radius: 999px; white-space: nowrap; }
-    .badge-safe { background: var(--green-bg); color: var(--green-tx); }
+    .badge-safe { background: var(--green-bg); color: var(--green-tx); border: 1px solid rgba(110, 231, 183, 0.35); }
     .badge-unsafe { background: var(--red-bg); color: var(--red-tx); }
-    .badge-best { background: #FEF3C7; color: #92400E; border: 1px solid rgba(197, 141, 82, 0.45); }
+    .badge-best { background: rgba(245, 180, 91, 0.2); color: #FDE68A; border: 1px solid rgba(245, 180, 91, 0.5); }
 
     .dim-bar {
-      background: var(--ivory);
-      border: 1px solid var(--border);
+      background: rgba(13, 28, 48, 0.78);
+      border: 1px solid rgba(34, 211, 238, 0.24);
       border-radius: 7px;
       padding: 5px 7px;
       font-family: var(--mono);
       font-size: 0.74rem;
       font-weight: 700;
-      color: var(--charcoal);
+      color: var(--cyan);
       margin-bottom: 8px;
       text-align: center;
     }
     .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 8px; }
-    .kpi { background: #FAF9F6; border: 1px solid var(--border); border-radius: 7px; padding: 5px 6px; }
+    .kpi { background: rgba(13, 28, 48, 0.65); border: 1px solid rgba(184, 197, 209, 0.16); border-radius: 7px; padding: 5px 6px; }
     .kpi-label { font-size: 0.63rem; color: var(--text-muted); font-weight: 600; }
-    .kpi-val { font-family: var(--mono); font-size: 0.82rem; font-weight: 700; color: var(--charcoal); margin-top: 2px; }
-    .kpi-sub { font-family: var(--mono); font-size: 0.62rem; color: var(--teal); font-weight: 600; }
+    .kpi-val { font-family: var(--mono); font-size: 0.82rem; font-weight: 700; color: var(--ice); margin-top: 2px; }
+    .kpi-sub { font-family: var(--mono); font-size: 0.62rem; color: #6EE7B7; font-weight: 600; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.72rem; background: #FFFFFF; }
-    th { background: var(--charcoal); color: #FFFFFF; padding: 6px 6px; text-align: left; font-weight: 600; }
-    td { padding: 5px 6px; border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: 0.7rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.72rem; background: rgba(7, 17, 31, 0.75); color: var(--ice); }
+    th { background: rgba(13, 28, 48, 0.95); color: var(--cyan); padding: 6px 6px; text-align: left; font-weight: 700; border-bottom: 1px solid var(--border); }
+    td { padding: 5px 6px; border-bottom: 1px solid rgba(184, 197, 209, 0.12); font-family: var(--mono); font-size: 0.7rem; color: var(--ice); }
     td:first-child { font-family: var(--sans); }
-    tr:nth-child(even) td { background: #FAF9F6; }
+    tr:nth-child(even) td { background: rgba(13, 28, 48, 0.45); }
     .algo-card table th, .algo-card table td { padding: 4.5px 5px; font-size: 0.67rem; white-space: normal; }
     .algo-card .footer-note { margin-top: auto; padding-top: 8px; }
 
+    /* Detailed Tables & Charts Panels (86% opacity, 8px blur) */
     .panel-box {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
+      background: rgba(7, 17, 31, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 12px;
       padding: 16px;
-      box-shadow: 0 12px 26px -8px rgba(16, 24, 32, 0.12);
+      box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.45);
     }
-    .panel-box h3 { margin: 0 0 10px 0; font-size: 0.94rem; color: var(--charcoal); font-weight: 700; }
+    .panel-box h3 { margin: 0 0 10px 0; font-size: 0.94rem; color: var(--ice); font-weight: 700; }
     .section-hdr {
       display: inline-block;
-      background: rgba(255, 255, 255, 0.90);
-      backdrop-filter: blur(8px);
+      background: rgba(7, 17, 31, 0.72);
+      backdrop-filter: blur(6px);
       padding: 6px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
-      color: var(--charcoal);
+      color: var(--ice);
       margin: 0 0 10px 0;
       font-size: 0.96rem;
       font-weight: 700;
@@ -508,11 +488,11 @@
     .charts-3col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
     @media (max-width: 900px) { .charts-3col { grid-template-columns: 1fr; } }
     .table-scroll { overflow-x: auto; max-height: 400px; border: 1px solid var(--border); border-radius: 8px; }
-    .footer-note { font-size: 0.72rem; color: var(--text-muted); margin-top: 7px; }
+    .footer-note { font-size: 0.72rem; color: var(--silver); margin-top: 7px; }
     .pill-info {
-      background: #EDF6F6;
-      border: 1px solid rgba(23, 107, 112, 0.32);
-      color: var(--charcoal);
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: var(--ice);
       border-radius: 8px;
       padding: 8px 12px;
       font-size: 0.78rem;
@@ -910,14 +890,16 @@
     }
 
     if (useThree && renderer) {
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
       const scene = new THREE.Scene();
-      scene.fog = new THREE.FogExp2(0xE6ECEF, 0.024);
+      scene.fog = new THREE.FogExp2(0x07111F, 0.020);
 
       const camera = new THREE.PerspectiveCamera(37, window.innerWidth / window.innerHeight, 0.1, 120);
 
-      // Daylight Architectural Lighting
-      scene.add(new THREE.HemisphereLight(0xF8FAFC, 0x8C735B, 0.92));
-      const sun = new THREE.DirectionalLight(0xFFF7E6, 1.35);
+      // Cinematic 3-Point Structural Lighting
+      scene.add(new THREE.HemisphereLight(0xCBD5E1, 0x3D2E20, 0.88));
+      const sun = new THREE.DirectionalLight(0xFFF3D6, 1.55);
       sun.position.set(8, 14, 7);
       sun.castShadow = true;
       sun.shadow.mapSize.set(1024, 1024);
@@ -925,6 +907,9 @@
       sun.shadow.camera.left = -8; sun.shadow.camera.right = 8;
       sun.shadow.camera.top = 8; sun.shadow.camera.bottom = -8;
       scene.add(sun);
+      const cyanRim = new THREE.DirectionalLight(0x22D3EE, 0.65);
+      cyanRim.position.set(-7, 6, -6);
+      scene.add(cyanRim);
 
       const soilTex = makeProceduralTex('#8E6F50', '#4A3623', 900);
       const subSoilTex = makeProceduralTex('#6B5037', '#3B2919', 900);
@@ -1366,6 +1351,12 @@
   // =========================================================================
   // EXISTING APPLICATION LOGIC (100% UNCHANGED)
   // =========================================================================
+  // Chart.js Dark Structural-Tech HUD Defaults
+  if (typeof Chart !== 'undefined') {
+    Chart.defaults.color = '#CBD5E1';
+    Chart.defaults.borderColor = 'rgba(184, 197, 209, 0.14)';
+  }
+
   function destroyChart(key) {
     if (charts[key]) { charts[key].destroy(); delete charts[key]; }
   }
@@ -1490,21 +1481,21 @@
 
       charts['costCmp'] = new Chart($('costCompareChart'), {
         type: 'bar',
-        data: { labels, datasets: [{ label: 'Total Cost (INR)', data: costs, backgroundColor: ['#525E66', '#101820', '#176B70', '#0F766E', '#C58D52'] }] },
-        options: { animation: { duration: 550 }, plugins: { title: { display: true, text: 'Total Cost Comparison (INR)' } } }
+        data: { labels, datasets: [{ label: 'Total Cost (INR)', data: costs, backgroundColor: ['#64748B', '#2563EB', '#22D3EE', '#10B981', '#F5B45B'] }] },
+        options: { animation: { duration: 550 }, plugins: { title: { display: true, text: 'Total Cost Comparison (INR)', color: '#F0F9FF' } } }
       });
       charts['matCmp'] = new Chart($('matCompareChart'), {
         type: 'bar',
         data: {
           labels,
           datasets: [
-            { label: 'Concrete (m³)', data: concs, backgroundColor: '#176B70', yAxisID: 'y' },
-            { label: 'Steel (kg)', data: steels, backgroundColor: '#C58D52', yAxisID: 'y1' },
+            { label: 'Concrete (m³)', data: concs, backgroundColor: '#22D3EE', yAxisID: 'y' },
+            { label: 'Steel (kg)', data: steels, backgroundColor: '#F5B45B', yAxisID: 'y1' },
           ]
         },
         options: {
           animation: { duration: 550 },
-          plugins: { title: { display: true, text: 'Concrete Volume (m³) & Steel Weight (kg)' } },
+          plugins: { title: { display: true, text: 'Concrete Volume (m³) & Steel Weight (kg)', color: '#F0F9FF' } },
           scales: { y: { position: 'left', beginAtZero: true }, y1: { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false } } }
         }
       });
@@ -1524,42 +1515,42 @@
     const nShow = Math.min(11, Math.max(5, res.num_bars_each_way));
     for (let i = 0; i < nShow; i++) {
       const off = -bw / 2 + 8 + (i / (nShow - 1)) * (bw - 16);
-      mesh += `<line x1="${cx-bw/2+8}" y1="${cy+off}" x2="${cx+bw/2-8}" y2="${cy+off}" stroke="#176B70" stroke-width="0.7" opacity="0.5"/>`;
-      mesh += `<line x1="${cx+off}" y1="${cy-bw/2+8}" x2="${cx+off}" y2="${cy+bw/2-8}" stroke="#176B70" stroke-width="0.7" opacity="0.5"/>`;
+      mesh += `<line x1="${cx-bw/2+8}" y1="${cy+off}" x2="${cx+bw/2-8}" y2="${cy+off}" stroke="#22D3EE" stroke-width="0.75" opacity="0.45"/>`;
+      mesh += `<line x1="${cx+off}" y1="${cy-bw/2+8}" x2="${cx+off}" y2="${cy+bw/2-8}" stroke="#22D3EE" stroke-width="0.75" opacity="0.45"/>`;
     }
     $('svgPlan').innerHTML = `
-      <svg viewBox="0 0 320 300" style="width:100%; background:#FAF9F6; border:1px solid #DDD6C8; border-radius:10px;">
-        <text x="160" y="18" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#101820">PLAN VIEW (Reinforcement &amp; Shear Perimeters)</text>
-        <rect x="${cx-bw/2}" y="${cy-bw/2}" width="${bw}" height="${bw}" fill="#EAE6DD" stroke="#101820" stroke-width="2"/>
+      <svg viewBox="0 0 320 300" style="width:100%; background:#0A1628; border:1px solid rgba(34,211,238,0.28); border-radius:10px;">
+        <text x="160" y="18" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#F0F9FF">PLAN VIEW (Reinforcement &amp; Shear Perimeters)</text>
+        <rect x="${cx-bw/2}" y="${cy-bw/2}" width="${bw}" height="${bw}" fill="rgba(184,197,209,0.14)" stroke="#B8C5D1" stroke-width="1.8"/>
         ${mesh}
-        <rect x="${cx-pw/2}" y="${cy-pw/2}" width="${pw}" height="${pw}" fill="none" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5,3"/>
-        <line x1="${oneX}" y1="${cy-bw/2}" x2="${oneX}" y2="${cy+bw/2}" stroke="#C58D52" stroke-width="1.8" stroke-dasharray="6,3"/>
-        <rect x="${cx-cw/2}" y="${cy-cw/2}" width="${cw}" height="${cw}" fill="#525E66" stroke="#101820" stroke-width="1.6"/>
+        <rect x="${cx-pw/2}" y="${cy-pw/2}" width="${pw}" height="${pw}" fill="none" stroke="#F87171" stroke-width="1.5" stroke-dasharray="5,3"/>
+        <line x1="${oneX}" y1="${cy-bw/2}" x2="${oneX}" y2="${cy+bw/2}" stroke="#F5B45B" stroke-width="1.8" stroke-dasharray="6,3"/>
+        <rect x="${cx-cw/2}" y="${cy-cw/2}" width="${cw}" height="${cw}" fill="#2563EB" stroke="#F0F9FF" stroke-width="1.4"/>
         <text x="${cx}" y="${cy+2.5}" text-anchor="middle" font-size="6.8" font-weight="bold" fill="#fff">${bc}×${bc}</text>
-        <text x="160" y="${cy+bw/2+18}" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#176B70">B = ${res.width_m.toFixed(2)} m (${Math.round(B)} mm)</text>
-        <text x="18" y="286" font-size="8.5" fill="#DC2626">-- Two-way shear (d/2)</text>
-        <text x="172" y="286" font-size="8.5" fill="#C58D52">-. One-way shear (d)</text>
+        <text x="160" y="${cy+bw/2+18}" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#22D3EE">B = ${res.width_m.toFixed(2)} m (${Math.round(B)} mm)</text>
+        <text x="18" y="286" font-size="8.5" fill="#F87171">-- Two-way shear (d/2)</text>
+        <text x="172" y="286" font-size="8.5" fill="#F5B45B">-. One-way shear (d)</text>
       </svg>`;
 
     const fh = Math.max(42, D * scale * 1.45), fyTop = 185 - fh;
     let arrows = '';
     for (let i = 0; i < 7; i++) {
       const ax = cx - bw / 2 + 12 + (i / 6) * (bw - 24);
-      arrows += `<line x1="${ax}" y1="214" x2="${ax}" y2="192" stroke="#176B70" stroke-width="1.3"/><polygon points="${ax-3},196 ${ax+3},196 ${ax},190" fill="#176B70"/>`;
+      arrows += `<line x1="${ax}" y1="214" x2="${ax}" y2="192" stroke="#22D3EE" stroke-width="1.3"/><polygon points="${ax-3},196 ${ax+3},196 ${ax},190" fill="#22D3EE"/>`;
     }
     $('svgSection').innerHTML = `
-      <svg viewBox="0 0 320 300" style="width:100%; background:#FAF9F6; border:1px solid #DDD6C8; border-radius:10px;">
-        <text x="160" y="18" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#101820">CROSS-SECTION (Elevation &amp; Soil Pressure)</text>
-        <line x1="160" y1="34" x2="160" y2="${fyTop-50}" stroke="#DC2626" stroke-width="2.4"/>
-        <text x="168" y="48" font-size="9.5" font-weight="bold" fill="#DC2626">P = ${inp.axial_load_kn} kN</text>
-        <rect x="${cx-cw/2}" y="${fyTop-50}" width="${cw}" height="50" fill="#94A3B8" stroke="#101820" stroke-width="1.5"/>
-        <rect x="${cx-bw/2}" y="${fyTop}" width="${bw}" height="${fh}" fill="#B8C2C5" stroke="#101820" stroke-width="2"/>
-        <polyline points="${cx-bw/2+8},${fyTop+fh-16} ${cx-bw/2+8},${fyTop+fh-7} ${cx+bw/2-8},${fyTop+fh-7} ${cx+bw/2-8},${fyTop+fh-16}" fill="none" stroke="#C58D52" stroke-width="2.6"/>
+      <svg viewBox="0 0 320 300" style="width:100%; background:#0A1628; border:1px solid rgba(34,211,238,0.28); border-radius:10px;">
+        <text x="160" y="18" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#F0F9FF">CROSS-SECTION (Elevation &amp; Soil Pressure)</text>
+        <line x1="160" y1="34" x2="160" y2="${fyTop-50}" stroke="#F87171" stroke-width="2.4"/>
+        <text x="168" y="48" font-size="9.5" font-weight="bold" fill="#F87171">P = ${inp.axial_load_kn} kN</text>
+        <rect x="${cx-cw/2}" y="${fyTop-50}" width="${cw}" height="50" fill="rgba(184,197,209,0.25)" stroke="#B8C5D1" stroke-width="1.5"/>
+        <rect x="${cx-bw/2}" y="${fyTop}" width="${bw}" height="${fh}" fill="rgba(184,197,209,0.18)" stroke="#F0F9FF" stroke-width="1.8"/>
+        <polyline points="${cx-bw/2+8},${fyTop+fh-16} ${cx-bw/2+8},${fyTop+fh-7} ${cx+bw/2-8},${fyTop+fh-7} ${cx+bw/2-8},${fyTop+fh-16}" fill="none" stroke="#F5B45B" stroke-width="2.6"/>
         ${arrows}
-        <line x1="${cx-bw/2}" y1="214" x2="${cx+bw/2}" y2="214" stroke="#176B70" stroke-width="1.4"/>
-        <text x="160" y="232" text-anchor="middle" font-size="9" font-weight="bold" fill="#176B70">Net Upward Pressure qu = ${res.net_upward_pressure_kpa} kN/m²</text>
-        <text x="160" y="253" text-anchor="middle" font-size="9" font-weight="bold" fill="#101820">D = ${Math.round(D)} mm (d = ${Math.round(d)} mm)</text>
-        <text x="160" y="273" text-anchor="middle" font-size="8.2" fill="#525E66">${res.num_bars_each_way} nos. Ø${res.bar_dia_mm} @ ${Math.round(res.bar_spacing_mm)} mm c/c | Cover = 30 mm</text>
+        <line x1="${cx-bw/2}" y1="214" x2="${cx+bw/2}" y2="214" stroke="#22D3EE" stroke-width="1.4"/>
+        <text x="160" y="232" text-anchor="middle" font-size="9" font-weight="bold" fill="#22D3EE">Net Upward Pressure qu = ${res.net_upward_pressure_kpa} kN/m²</text>
+        <text x="160" y="253" text-anchor="middle" font-size="9" font-weight="bold" fill="#F0F9FF">D = ${Math.round(D)} mm (d = ${Math.round(d)} mm)</text>
+        <text x="160" y="273" text-anchor="middle" font-size="8.2" fill="#B8C5D1">${res.num_bars_each_way} nos. Ø${res.bar_dia_mm} @ ${Math.round(res.bar_spacing_mm)} mm c/c | Cover = 30 mm</text>
       </svg>`;
   }
 
@@ -1580,12 +1571,12 @@
     const labels = ['ANN', 'Random Forest', 'Decision Tree'];
     charts['r2'] = new Chart($('r2Chart'), {
       type: 'bar',
-      data: { labels, datasets: [{ label: 'Mean R² (Higher is Better)', data: names.map(n => data.models[n].mean_R2), backgroundColor: ['#176B70', '#0F766E', '#C58D52'] }] },
+      data: { labels, datasets: [{ label: 'Mean R² (Higher is Better)', data: names.map(n => data.models[n].mean_R2), backgroundColor: ['#22D3EE', '#10B981', '#F5B45B'] }] },
       options: { scales: { y: { min: 0.99, max: 1.0 } } }
     });
     charts['mape'] = new Chart($('mapeChart'), {
       type: 'bar',
-      data: { labels, datasets: [{ label: 'Mean MAPE % (Lower is Better)', data: names.map(n => data.models[n].mean_MAPE_pct), backgroundColor: ['#176B70', '#0F766E', '#C58D52'] }] },
+      data: { labels, datasets: [{ label: 'Mean MAPE % (Lower is Better)', data: names.map(n => data.models[n].mean_MAPE_pct), backgroundColor: ['#22D3EE', '#10B981', '#F5B45B'] }] },
       options: { scales: { y: { beginAtZero: true } } }
     });
 
@@ -1595,7 +1586,7 @@
         destroyChart('fiRf');
         charts['fiRf'] = new Chart($('fiRfChart'), {
           type: 'bar',
-          data: { labels: Object.keys(fi['Random Forest (RF)']), datasets: [{ label: 'RF Feature Importance', data: Object.values(fi['Random Forest (RF)']), backgroundColor: '#176B70' }] },
+          data: { labels: Object.keys(fi['Random Forest (RF)']), datasets: [{ label: 'RF Feature Importance', data: Object.values(fi['Random Forest (RF)']), backgroundColor: '#22D3EE' }] },
           options: { indexAxis: 'y', scales: { x: { min: 0, max: 1 } } }
         });
       }
@@ -1603,7 +1594,7 @@
         destroyChart('fiDt');
         charts['fiDt'] = new Chart($('fiDtChart'), {
           type: 'bar',
-          data: { labels: Object.keys(fi['Decision Tree (DT)']), datasets: [{ label: 'DT Feature Importance', data: Object.values(fi['Decision Tree (DT)']), backgroundColor: '#C58D52' }] },
+          data: { labels: Object.keys(fi['Decision Tree (DT)']), datasets: [{ label: 'DT Feature Importance', data: Object.values(fi['Decision Tree (DT)']), backgroundColor: '#F5B45B' }] },
           options: { indexAxis: 'y', scales: { x: { min: 0, max: 1 } } }
         });
       }
@@ -1616,9 +1607,9 @@
     const data = await res.json();
     const minV = Math.min(...data.y_true), maxV = Math.max(...data.y_true);
     const configs = [
-      { key: 'pAnn', el: 'parityAnn', name: 'Artificial Neural Network (ANN)', title: 'ANN: Actual vs Predicted', col: '#176B70' },
-      { key: 'pRf', el: 'parityRf', name: 'Random Forest (RF)', title: 'RF: Actual vs Predicted', col: '#0F766E' },
-      { key: 'pDt', el: 'parityDt', name: 'Decision Tree (DT)', title: 'DT: Actual vs Predicted', col: '#C58D52' },
+      { key: 'pAnn', el: 'parityAnn', name: 'Artificial Neural Network (ANN)', title: 'ANN: Actual vs Predicted', col: '#22D3EE' },
+      { key: 'pRf', el: 'parityRf', name: 'Random Forest (RF)', title: 'RF: Actual vs Predicted', col: '#10B981' },
+      { key: 'pDt', el: 'parityDt', name: 'Decision Tree (DT)', title: 'DT: Actual vs Predicted', col: '#F5B45B' },
     ];
     configs.forEach(c => {
       destroyChart(c.key);
