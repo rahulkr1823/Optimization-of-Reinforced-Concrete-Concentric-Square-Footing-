@@ -242,7 +242,7 @@
     }
     .hero {
       position: relative;
-      max-width: 1180px;
+      max-width: 1320px;
       margin: 0 auto;
       background: transparent;
       backdrop-filter: none;
@@ -276,12 +276,12 @@
     .hero h1 {
       font-family: var(--serif);
       margin: 0 auto 18px auto;
-      font-size: clamp(2.1rem, 3.1vw, 3.45rem);
+      font-size: clamp(2.05rem, 2.85vw, 3.2rem);
       font-weight: 500;
       line-height: 1.14;
       letter-spacing: -0.015em;
       color: var(--ice);
-      max-width: 1140px;
+      max-width: 1280px;
     }
     .hero h1 .title-accent {
       color: var(--cyan);
@@ -460,9 +460,9 @@
     .tab-btn {
       background: transparent;
       border: none;
-      padding: 11px 16px;
+      padding: 10px 12px;
       font-family: var(--display);
-      font-size: 0.96rem;
+      font-size: 0.9rem;
       font-weight: 500;
       color: var(--silver);
       cursor: pointer;
@@ -513,8 +513,9 @@
     .algo-card.best {
       background: linear-gradient(180deg, rgba(16, 43, 80, 0.42) 0%, rgba(7, 16, 30, 0.20) 100%);
     }
-    .card-head { display: flex; flex-direction: column; gap: 10px; min-height: 76px; }
-    .card-title-wrap { display: flex; align-items: center; gap: 10px; }
+    .card-head { display: flex; flex-direction: column; gap: 10px; min-height: 98px; }
+    .card-title-wrap { display: flex; align-items: flex-start; gap: 10px; min-height: 56px; }
+    @media (max-width: 1120px) { .card-head, .card-title-wrap { min-height: auto; } }
     .algo-emblem { width: 24px; height: 24px; flex-shrink: 0; }
     .card-title { font-family: var(--display); font-size: 1.48rem; font-weight: 600; color: var(--ice); line-height: 1.2; letter-spacing: -0.01em; }
     .card-badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -615,6 +616,7 @@
       .scene-gap { height: 72px; }
       .tabs {
         overflow-x: auto;
+        overflow-y: hidden;
         flex-wrap: nowrap;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: thin;
@@ -991,7 +993,7 @@
       }
     }, { passive: true });
 
-    // Procedural Natural Earth & Architectural Material Textures (no tiling)
+    // Procedural Natural Earth & Architectural Material Textures (fine organic grain, no circles)
     function makeProceduralTex(baseHex, speckHex, count, size = 512, thirdHex = null) {
       const c = document.createElement('canvas');
       c.width = c.height = size;
@@ -1000,23 +1002,16 @@
       ctx.fillRect(0, 0, size, size);
       let s = 1337;
       function rand() { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }
-      for (let i = 0; i < 42; i++) {
-        ctx.fillStyle = i % 2 === 0 ? speckHex : (thirdHex || baseHex);
-        ctx.globalAlpha = 0.08 + rand() * 0.08;
-        ctx.beginPath();
-        ctx.ellipse(rand() * size, rand() * size, 24 + rand() * 70, 16 + rand() * 48, rand() * Math.PI, 0, Math.PI * 2);
-        ctx.fill();
-      }
       for (let i = 0; i < count; i++) {
         ctx.fillStyle = (thirdHex && i % 3 === 0) ? thirdHex : speckHex;
-        ctx.globalAlpha = 0.06 + rand() * 0.16;
-        ctx.beginPath();
-        ctx.arc(rand() * size, rand() * size, 0.8 + rand() * 2.4, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = 0.08 + rand() * 0.20;
+        const w = 1 + rand() * 3.5;
+        const h = 1 + rand() * 2.5;
+        ctx.fillRect(rand() * size, rand() * size, w, h);
       }
       const tex = new THREE.CanvasTexture(c);
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(3, 3);
+      tex.repeat.set(4, 4);
       return tex;
     }
 
@@ -1033,15 +1028,15 @@
 
     if (useThree && renderer) {
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.05;
+      renderer.toneMappingExposure = 0.96;
       const scene = new THREE.Scene();
       scene.fog = new THREE.FogExp2(0x07101E, 0.015);
 
       const camera = new THREE.PerspectiveCamera(37, window.innerWidth / window.innerHeight, 0.1, 120);
 
       // Cinematic 3-Point Architectural Lighting
-      scene.add(new THREE.HemisphereLight(0x93C5FD, 0x2B1B12, 0.72));
-      const sun = new THREE.DirectionalLight(0xFFE6C2, 1.48);
+      scene.add(new THREE.HemisphereLight(0x93C5FD, 0x24160E, 0.56));
+      const sun = new THREE.DirectionalLight(0xFFE4BE, 1.28);
       sun.position.set(8, 14, 7);
       sun.castShadow = true;
       sun.shadow.mapSize.set(1024, 1024);
@@ -1049,16 +1044,16 @@
       sun.shadow.camera.left = -8; sun.shadow.camera.right = 8;
       sun.shadow.camera.top = 8; sun.shadow.camera.bottom = -8;
       scene.add(sun);
-      const cyanRim = new THREE.DirectionalLight(0x00E5FF, 0.75);
+      const cyanRim = new THREE.DirectionalLight(0x00E5FF, 0.85);
       cyanRim.position.set(-7, 6, -6);
       scene.add(cyanRim);
-      const indigoFill = new THREE.DirectionalLight(0x4776FF, 0.48);
+      const indigoFill = new THREE.DirectionalLight(0x4776FF, 0.50);
       indigoFill.position.set(6, 4, -8);
       scene.add(indigoFill);
 
-      const soilTex = makeProceduralTex('#765039', '#503524', 1800, 512, '#A17B55');
-      const subSoilTex = makeProceduralTex('#503524', '#362115', 1800, 512, '#806044');
-      const soilBumpTex = makeProceduralTex('#808080', '#4A4A4A', 2200, 512, '#B0B0B0');
+      const soilTex = makeProceduralTex('#5A3B28', '#3E2618', 4200, 512, '#6E4A33');
+      const subSoilTex = makeProceduralTex('#3D2619', '#26160D', 4200, 512, '#503524');
+      const soilBumpTex = makeProceduralTex('#808080', '#4A4A4A', 3500, 512, '#A8A8A8');
       const concTex = makeProceduralTex('#B5BFC2', '#7E8A8E', 1100, 256);
       const woodTex = makeProceduralTex('#936840', '#5E3F22', 600, 256);
 
