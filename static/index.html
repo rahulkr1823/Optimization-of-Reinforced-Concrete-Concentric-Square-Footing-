@@ -556,16 +556,21 @@
     @media (max-width: 1180px) { .cards-grid { grid-template-columns: 1fr; } }
 
     .algo-card {
+      display: flex;
+      flex-direction: column;
       background: #FFFFFF;
       border: 1px solid var(--border);
       border-top: 3.5px solid var(--navy-sec);
       border-radius: 14px;
-      padding: 15px 16px;
+      padding: 14px 14px;
       box-shadow: 0 6px 20px -6px rgba(7, 21, 37, 0.08);
       opacity: 0;
       transform: translateY(22px);
       transition: opacity 0.5s ease-out, transform 0.5s ease-out, box-shadow 0.2s ease;
     }
+    .algo-card .card-head { min-height: 38px; }
+    .algo-card .footer-note { margin-top: auto; padding-top: 8px; }
+    .algo-card table th, .algo-card table td { padding: 4.5px 5px; font-size: 0.7rem; white-space: normal; }
     .algo-card:hover { box-shadow: 0 12px 28px -8px rgba(7, 21, 37, 0.14); }
     .cards-grid.visible .algo-card { opacity: 1; transform: translateY(0); }
     .cards-grid.visible .algo-card:nth-child(1) { transition-delay: 0s; border-top-color: var(--accent-cyan); }
@@ -1263,7 +1268,7 @@
         <rect x="${cx-pw/2}" y="${cy-pw/2}" width="${pw}" height="${pw}" fill="none" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5,3"/>
         <line x1="${oneX}" y1="${cy-bw/2}" x2="${oneX}" y2="${cy+bw/2}" stroke="#C58D52" stroke-width="1.8" stroke-dasharray="6,3"/>
         <rect x="${cx-cw/2}" y="${cy-cw/2}" width="${cw}" height="${cw}" fill="#4A6278" stroke="#071525" stroke-width="1.6"/>
-        <text x="${cx}" y="${cy+3}" text-anchor="middle" font-size="8" font-weight="bold" fill="#fff">${bc}×${bc}</text>
+        <text x="${cx}" y="${cy+2.5}" text-anchor="middle" font-size="6.8" font-weight="bold" fill="#fff">${bc}×${bc}</text>
         <text x="160" y="${cy+bw/2+18}" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#123B56">B = ${res.width_m.toFixed(2)} m (${Math.round(B)} mm)</text>
         <text x="18" y="286" font-size="8.5" fill="#DC2626">-- Two-way shear (d/2)</text>
         <text x="172" y="286" font-size="8.5" fill="#C58D52">-. One-way shear (d)</text>
