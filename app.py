@@ -9,6 +9,7 @@ from __future__ import annotations
 import csv
 import json
 import sys
+import traceback
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -207,6 +208,13 @@ def get_dataset(limit: int = 30) -> Dict[str, Any]:
 
 @app.post("/api/design")
 def run_design(req: DesignRequest) -> Dict[str, Any]:
+    try:
+        return _run_design_impl(req)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"{type(exc).__name__}: {exc}\n{traceback.format_exc()}")
+
+
+def _run_design_impl(req: DesignRequest) -> Dict[str, Any]:
     bundle = get_bundle()
     df_m = (
         compute_foundation_depth_m(req.axial_load_kn, req.col_width_mm, req.sbc_kpa)
