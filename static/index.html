@@ -14,20 +14,16 @@
   <style>
     :root {
       --charcoal: #101820;
-      --charcoal-2: #182530;
+      --navy: #0B1F33;
       --teal: #176B70;
-      --teal-light: #1F8A90;
       --copper: #C58D52;
-      --copper-soft: #E5B985;
       --concrete: #B8C2C5;
       --soil: #927252;
       --ivory: #F5F2EB;
-      --ivory-card: #FCFBF8;
-      --surface-white: #FFFFFF;
-      --border: #DDD6C8;
-      --border-strong: #C2B8A6;
+      --border: rgba(16, 24, 32, 0.12);
+      --border-strong: rgba(16, 24, 32, 0.22);
       --text-main: #101820;
-      --text-muted: #525E66;
+      --text-muted: #4A5A66;
       --green-bg: #DCFCE7;
       --green-tx: #166534;
       --red-bg: #FEE2E2;
@@ -41,7 +37,7 @@
     body {
       margin: 0;
       font-family: var(--sans);
-      background: var(--ivory);
+      background: linear-gradient(180deg, #E3EAEF 0%, #ECE9E1 100%);
       color: var(--text-main);
       font-size: 13.5px;
       -webkit-font-smoothing: antialiased;
@@ -50,6 +46,21 @@
     }
     .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
+    /* Full-Viewport Persistent 3D Construction Environment */
+    #constructionBg {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+    #constructionCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
     /* Top Scroll Timeline Progress Bar */
     #scrollProgress {
       position: fixed;
@@ -57,41 +68,67 @@
       left: 0;
       height: 3px;
       width: 0%;
-      background: linear-gradient(90deg, var(--teal), var(--copper), #2DD4BF);
+      background: linear-gradient(90deg, var(--teal), var(--copper), #0F766E);
       z-index: 9999;
     }
 
-    /* 3-Column Architectural Split Layout on Desktop */
+    /* Minimalist purely visual stage indicator dots on far right */
+    .stage-dots {
+      position: fixed;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      z-index: 20;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(8px);
+      padding: 8px 5px;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 24, 32, 0.12);
+    }
+    .stage-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(16, 24, 32, 0.25);
+      transition: transform 0.25s, background 0.25s;
+    }
+    .stage-dot.active {
+      background: var(--copper);
+      transform: scale(1.45);
+    }
+
+    /* Foreground Hybrid Shell (Sidebar + Asymmetric Content Column) */
     .layout {
+      position: relative;
+      z-index: 2;
       display: grid;
-      grid-template-columns: 268px minmax(0, 1fr) 410px;
+      grid-template-columns: 272px minmax(0, 1fr);
       min-height: 100vh;
       align-items: start;
     }
-    @media (max-width: 1280px) {
-      .layout { grid-template-columns: 252px minmax(0, 1fr) 355px; }
-    }
-    @media (max-width: 1060px) {
+    @media (max-width: 980px) {
       .layout { grid-template-columns: 1fr; }
-      .stage-column { position: relative !important; height: 360px !important; order: -1; }
     }
 
-    /* Left Sidebar */
+    /* Frosted Architectural Sidebar */
     .sidebar {
       position: sticky;
       top: 0;
       min-height: 100vh;
-      background:
-        linear-gradient(rgba(16, 24, 32, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(16, 24, 32, 0.025) 1px, transparent 1px),
-        linear-gradient(180deg, #FAF8F3 0%, #EFECE4 100%);
-      background-size: 20px 20px, 20px 20px, 100% 100%;
+      background: rgba(250, 248, 243, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-right: 1px solid var(--border);
       padding: 18px 14px 22px 14px;
       display: flex;
       flex-direction: column;
+      box-shadow: 4px 0 24px rgba(16, 24, 32, 0.06);
     }
-    @media (max-width: 1060px) { .sidebar { position: relative; min-height: auto; } }
+    @media (max-width: 980px) { .sidebar { position: relative; min-height: auto; } }
     .sidebar-brand {
       display: flex;
       align-items: center;
@@ -112,7 +149,7 @@
       flex-shrink: 0;
     }
     .side-box {
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.92);
       border: 1px solid var(--border);
       border-left: 3px solid var(--teal);
       border-radius: 11px;
@@ -157,88 +194,42 @@
     }
     .fixed-chip span { display: block; color: var(--text-muted); font-size: 0.64rem; font-weight: 600; }
     .fixed-chip strong { color: var(--charcoal); font-family: var(--mono); font-size: 0.76rem; }
-    .sidebar-deco { margin-top: auto; padding-top: 10px; opacity: 0.62; display: flex; justify-content: center; }
+    .sidebar-deco { margin-top: auto; padding-top: 10px; opacity: 0.65; display: flex; justify-content: center; }
 
-    /* Right Sticky 3D Construction Storytelling Stage */
-    .stage-column {
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      padding: 16px 16px 16px 4px;
-      display: flex;
-      flex-direction: column;
+    /* Main Column: Asymmetric width on wide screens so the live 3D construction site breathes on the right & between sections */
+    .main {
+      padding: 20px 34px 70px 26px;
+      min-width: 0;
     }
-    .stage-shell {
-      position: relative;
-      flex: 1;
-      border-radius: 16px;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at 50% 30%, rgba(23, 107, 112, 0.24), transparent 62%),
-        linear-gradient(160deg, #0D161E 0%, #101820 55%, #162833 100%);
-      border: 1px solid rgba(184, 194, 197, 0.22);
-      box-shadow: 0 20px 42px -12px rgba(16, 24, 32, 0.42);
+    .content-track {
+      max-width: 780px;
     }
-    #constructionCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
+    @media (min-width: 1500px) {
+      .content-track { max-width: 860px; }
     }
-    /* Minimalist purely visual stage progress dots (no added text) */
-    .stage-dots {
-      position: absolute;
-      right: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      z-index: 4;
+
+    /* Scenic Spacers allow the continuous 3D site to shine cleanly between foreground milestones */
+    .scene-gap {
+      height: 110px;
       pointer-events: none;
     }
-    .stage-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: rgba(184, 194, 197, 0.28);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      transition: transform 0.25s, background 0.25s;
-    }
-    .stage-dot.active {
-      background: var(--copper);
-      transform: scale(1.45);
-      box-shadow: 0 0 8px rgba(197, 141, 82, 0.7);
-    }
-
-    /* Center Main Scrolling Content */
-    .main { padding: 16px 18px 54px 20px; min-width: 0; }
+    @media (max-width: 980px) { .scene-gap { height: 48px; } }
 
     /* Hero Section */
-    @keyframes gridDrift {
-      0% { background-position: 0 0, 0 0, 0 0; }
-      100% { background-position: 48px 48px, 48px 48px, 0 0; }
-    }
     .hero {
-      position: relative;
-      overflow: hidden;
-      background-color: var(--charcoal);
-      background-image:
-        linear-gradient(rgba(197, 141, 82, 0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(197, 141, 82, 0.06) 1px, transparent 1px),
-        radial-gradient(circle at 85% 20%, rgba(23, 107, 112, 0.35), transparent 55%),
-        linear-gradient(135deg, #101820 0%, #152734 55%, #176B70 100%);
-      background-size: 24px 24px, 24px 24px, 100% 100%, 100% 100%;
-      animation: gridDrift 22s linear infinite;
+      background: rgba(16, 24, 32, 0.90);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       color: #FFFFFF;
       border-radius: 16px;
-      padding: 26px 26px 50px 26px;
-      box-shadow: 0 16px 36px -10px rgba(16, 24, 32, 0.35);
-      border: 1px solid rgba(184, 194, 197, 0.18);
+      padding: 26px 28px 48px 28px;
+      box-shadow: 0 20px 44px -12px rgba(16, 24, 32, 0.35);
+      border: 1px solid rgba(184, 194, 197, 0.24);
     }
     .hero-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .hero-pill {
-      background: rgba(23, 107, 112, 0.32);
-      border: 1px solid rgba(184, 194, 197, 0.35);
+      background: rgba(23, 107, 112, 0.35);
+      border: 1px solid rgba(184, 194, 197, 0.38);
       color: #F5F2EB;
       font-size: 0.7rem;
       font-weight: 700;
@@ -247,13 +238,13 @@
       letter-spacing: 0.04em;
     }
     .hero-pill:nth-child(2) {
-      background: rgba(197, 141, 82, 0.24);
-      border-color: rgba(197, 141, 82, 0.55);
+      background: rgba(197, 141, 82, 0.26);
+      border-color: rgba(197, 141, 82, 0.58);
       color: #FDE68A;
     }
     .hero h1 {
       margin: 0 0 10px 0;
-      font-size: clamp(1.26rem, 1.85vw, 1.66rem);
+      font-size: clamp(1.26rem, 1.85vw, 1.68rem);
       font-weight: 800;
       line-height: 1.24;
       letter-spacing: -0.02em;
@@ -271,25 +262,25 @@
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 10px;
-      margin: -34px 12px 16px 12px;
+      margin: -32px 14px 18px 14px;
       position: relative;
       z-index: 4;
     }
     @media (max-width: 820px) { .stats-strip { grid-template-columns: repeat(2, 1fr); } }
     .stat-card {
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-top: 3px solid var(--teal);
       border-radius: 12px;
-      padding: 10px 11px;
-      box-shadow: 0 8px 20px -6px rgba(16, 24, 32, 0.12);
+      padding: 10px 12px;
+      box-shadow: 0 10px 24px -8px rgba(16, 24, 32, 0.16);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
     .stat-card:nth-child(2) { border-top-color: var(--copper); }
     .stat-card:nth-child(3) { border-top-color: var(--charcoal); }
     .stat-card:nth-child(4) { border-top-color: var(--soil); }
-    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px -6px rgba(16, 24, 32, 0.18); }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 14px 28px -8px rgba(16, 24, 32, 0.2); }
     .stat-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
     .stat-icon { width: 19px; height: 19px; flex-shrink: 0; }
     .stat-lbl { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
@@ -298,16 +289,16 @@
 
     /* Configure Loading & Geometry Card */
     .input-stage {
-      background: linear-gradient(135deg, #FFFFFF 0%, #F9F6EE 100%);
+      background: rgba(255, 255, 255, 0.93);
+      backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-top: 3.5px solid var(--copper);
       border-radius: 14px;
-      padding: 18px 20px;
-      margin-bottom: 18px;
-      box-shadow: 0 10px 26px -8px rgba(16, 24, 32, 0.09);
+      padding: 20px 22px;
+      box-shadow: 0 14px 30px -10px rgba(16, 24, 32, 0.14);
     }
     .input-card-title {
-      font-size: 0.94rem;
+      font-size: 0.95rem;
       font-weight: 800;
       color: var(--charcoal);
       margin: 0 0 14px 0;
@@ -327,7 +318,7 @@
     }
     .eng-input-wrap:focus-within {
       border-color: var(--teal);
-      box-shadow: 0 0 0 3px rgba(23, 107, 112, 0.15);
+      box-shadow: 0 0 0 3px rgba(23, 107, 112, 0.16);
     }
     .eng-input-wrap input {
       border: none;
@@ -335,7 +326,7 @@
       width: 100%;
       padding: 9px 11px;
       font-family: var(--mono);
-      font-size: 1.02rem;
+      font-size: 1.04rem;
       font-weight: 700;
       color: var(--charcoal);
       outline: none;
@@ -362,12 +353,7 @@
       font-weight: 600;
       color: var(--charcoal);
     }
-    .flow-step {
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      padding: 4px 11px;
-      border-radius: 999px;
-    }
+    .flow-step { background: var(--ivory); border: 1px solid var(--border); padding: 4px 11px; border-radius: 999px; }
     .flow-arrow { color: var(--copper); font-weight: 800; }
     .scroll-pill-wrap { text-align: center; margin-top: 10px; }
     .scroll-pill {
@@ -391,13 +377,13 @@
       color: #FFFFFF;
       border: 1px solid rgba(197, 141, 82, 0.4);
       border-radius: 9px;
-      padding: 9px 16px;
-      font-size: 0.83rem;
+      padding: 10px 18px;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
       transition: transform 0.15s ease, box-shadow 0.2s ease;
     }
-    .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px -4px rgba(16, 24, 32, 0.25); }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px -4px rgba(16, 24, 32, 0.28); }
     .btn-outline { background: #FFFFFF; color: var(--charcoal); border: 1.5px solid var(--border-strong); }
     .btn-outline:hover { background: var(--ivory); }
 
@@ -405,6 +391,11 @@
       display: flex;
       flex-wrap: wrap;
       gap: 5px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      padding: 6px 8px 0 8px;
+      border-radius: 12px 12px 0 0;
+      border: 1px solid var(--border);
       border-bottom: 2px solid var(--border);
       margin-bottom: 16px;
     }
@@ -435,27 +426,28 @@
       gap: 12px;
       margin-bottom: 18px;
     }
-    @media (max-width: 1320px) { .cards-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 1120px) { .cards-grid { grid-template-columns: 1fr; } }
 
     .algo-card {
       display: flex;
       flex-direction: column;
-      background: #FFFFFF;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-top: 3.5px solid var(--teal);
       border-radius: 13px;
       padding: 13px 13px;
-      box-shadow: 0 6px 18px -6px rgba(16, 24, 32, 0.08);
+      box-shadow: 0 10px 24px -8px rgba(16, 24, 32, 0.14);
     }
     .algo-card.best {
       border: 2px solid var(--teal);
       border-top: 4px solid var(--copper);
-      box-shadow: 0 12px 26px -8px rgba(23, 107, 112, 0.22);
+      box-shadow: 0 14px 28px -8px rgba(23, 107, 112, 0.24);
     }
     .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; min-height: 36px; }
     .card-title-wrap { display: flex; align-items: center; gap: 6px; }
     .algo-emblem { width: 18px; height: 18px; flex-shrink: 0; }
-    .card-title { font-size: 0.88rem; font-weight: 700; color: var(--charcoal); }
+    .card-title { font-size: 0.87rem; font-weight: 700; color: var(--charcoal); }
     .badge { font-size: 0.64rem; font-weight: 700; padding: 3px 7px; border-radius: 999px; white-space: nowrap; }
     .badge-safe { background: var(--green-bg); color: var(--green-tx); }
     .badge-unsafe { background: var(--red-bg); color: var(--red-tx); }
@@ -484,18 +476,30 @@
     td { padding: 5px 6px; border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: 0.7rem; }
     td:first-child { font-family: var(--sans); }
     tr:nth-child(even) td { background: #FAF9F6; }
-    .algo-card table th, .algo-card table td { padding: 4.5px 5px; font-size: 0.68rem; white-space: normal; }
+    .algo-card table th, .algo-card table td { padding: 4.5px 5px; font-size: 0.67rem; white-space: normal; }
     .algo-card .footer-note { margin-top: auto; padding-top: 8px; }
 
     .panel-box {
-      background: #FFFFFF;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 6px 18px -6px rgba(16, 24, 32, 0.06);
+      box-shadow: 0 12px 26px -8px rgba(16, 24, 32, 0.12);
     }
     .panel-box h3 { margin: 0 0 10px 0; font-size: 0.94rem; color: var(--charcoal); font-weight: 700; }
+    .section-hdr {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(8px);
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      color: var(--charcoal);
+      margin: 0 0 10px 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
 
     .svg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center; }
     @media (max-width: 820px) { .svg-grid { grid-template-columns: 1fr; } }
@@ -520,13 +524,33 @@
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
     }
     @media print {
-      .sidebar, .stage-column, .tabs, .no-print, #scrollProgress { display: none !important; }
+      #constructionBg, .sidebar, .stage-dots, .tabs, .no-print, #scrollProgress, .scene-gap { display: none !important; }
       .layout { grid-template-columns: 1fr; }
+      .content-track { max-width: 100%; }
     }
   </style>
 </head>
 <body>
 <div id="scrollProgress"></div>
+
+<!-- FULL-VIEWPORT PERSISTENT 3D CONSTRUCTION ENVIRONMENT -->
+<div id="constructionBg" aria-hidden="true">
+  <canvas id="constructionCanvas"></canvas>
+</div>
+<div class="stage-dots" id="stageDots" aria-hidden="true">
+  <span class="stage-dot active"></span>
+  <span class="stage-dot"></span>
+  <span class="stage-dot"></span>
+  <span class="stage-dot"></span>
+  <span class="stage-dot"></span>
+  <span class="stage-dot"></span>
+  <span class="stage-dot"></span>
+  <span class="stage-dot"></span>
+  <span class="stage-dot"></span>
+  <span class="stage-dot"></span>
+  <span class="stage-dot"></span>
+</div>
+
 <div class="layout">
   <!-- LEFT SIDEBAR -->
   <aside class="sidebar">
@@ -572,221 +596,213 @@
     </div>
   </aside>
 
-  <!-- CENTER SCROLLING RESEARCH APPLICATION -->
+  <!-- FOREGROUND RESEARCH APPLICATION -->
   <main class="main">
-    <div class="hero" data-stage="0">
-      <div class="hero-badges">
-        <span class="hero-pill">IS 456:2000</span>
-        <span class="hero-pill">ML Powered</span>
-        <span class="hero-pill">Limit State Design</span>
+    <div class="content-track">
+      <div class="hero">
+        <div class="hero-badges">
+          <span class="hero-pill">IS 456:2000</span>
+          <span class="hero-pill">ML Powered</span>
+          <span class="hero-pill">Limit State Design</span>
+        </div>
+        <h1>Optimization of Reinforced Concrete Concentric Square Footing Under Axial Loading Condition Using Machine Learning Techniques</h1>
+        <p>Intelligent structural analysis &amp; comparative evaluation of ANN, Random Forest, and Decision Tree models against conventional IS 456:2000 footing design.</p>
       </div>
-      <h1>Optimization of Reinforced Concrete Concentric Square Footing Under Axial Loading Condition Using Machine Learning Techniques</h1>
-      <p>Intelligent structural analysis &amp; comparative evaluation of ANN, Random Forest, and Decision Tree models against conventional IS 456:2000 footing design.</p>
-    </div>
 
-    <div class="stats-strip" data-stage="1">
-      <div class="stat-card">
-        <div class="stat-head">
-          <div class="stat-lbl">Safe Bearing Capacity</div>
-          <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="#176B70" stroke-width="1.8"><path d="M3 16h18M4 20h16M12 3v10m-4-4l4 4 4-4"/></svg>
-        </div>
-        <div class="stat-val">200 kN/m²</div>
-        <div class="stat-sub">Fixed Soil Stratum</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-head">
-          <div class="stat-lbl">Concrete Grade</div>
-          <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="#C58D52" stroke-width="1.8"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/></svg>
-        </div>
-        <div class="stat-val">M25 (25 MPa)</div>
-        <div class="stat-sub">IS 456:2000</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-head">
-          <div class="stat-lbl">Steel Grade</div>
-          <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="#101820" stroke-width="1.8"><path d="M4 8h16M4 16h16M8 4v16M16 4v16"/></svg>
-        </div>
-        <div class="stat-val">Fe 500</div>
-        <div class="stat-sub">HYSD Reinforcement</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-head">
-          <div class="stat-lbl">Clear Cover</div>
-          <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="#927252" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="8" y="8" width="8" height="8" stroke-dasharray="2 2"/></svg>
-        </div>
-        <div class="stat-val">30 mm</div>
-        <div class="stat-sub">Soil-Face Cover</div>
-      </div>
-    </div>
-
-    <div class="input-stage" data-stage="2">
-      <h2 class="input-card-title">Configure Loading &amp; Geometry</h2>
-      <div class="input-card-grid">
-        <div class="eng-field">
-          <label for="axialLoad">Axial Service Load P</label>
-          <div class="eng-input-wrap">
-            <input id="axialLoad" type="number" min="500" max="2500" step="50" value="1200" />
-            <span class="unit-badge">kN</span>
+      <div class="stats-strip">
+        <div class="stat-card">
+          <div class="stat-head">
+            <div class="stat-lbl">Safe Bearing Capacity</div>
+            <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="#176B70" stroke-width="1.8"><path d="M3 16h18M4 20h16M12 3v10m-4-4l4 4 4-4"/></svg>
           </div>
-          <div class="range-hint">Supported Range: 500 – 2500 kN</div>
+          <div class="stat-val">200 kN/m²</div>
+          <div class="stat-sub">Fixed Soil Stratum</div>
         </div>
-        <div class="eng-field">
-          <label for="colWidth">Square Column Size bc</label>
-          <div class="eng-input-wrap">
-            <input id="colWidth" type="number" min="230" max="600" step="10" value="400" />
-            <span class="unit-badge">mm</span>
+        <div class="stat-card">
+          <div class="stat-head">
+            <div class="stat-lbl">Concrete Grade</div>
+            <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="#C58D52" stroke-width="1.8"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/></svg>
           </div>
-          <div class="range-hint">Supported Range: 230 – 600 mm</div>
+          <div class="stat-val">M25 (25 MPa)</div>
+          <div class="stat-sub">IS 456:2000</div>
         </div>
-      </div>
-      <div class="flow-strip">
-        <span class="flow-step">1. Input</span>
-        <span class="flow-arrow">→</span>
-        <span class="flow-step">2. Compare ML</span>
-        <span class="flow-arrow">→</span>
-        <span class="flow-step">3. View IS 456 &amp; Plan</span>
-      </div>
-      <div class="scroll-pill-wrap">
-        <a class="scroll-pill" href="#resultsStart">Scroll down for live results &amp; verification ↓</a>
-      </div>
-    </div>
-
-    <div id="resultsStart" class="tabs no-print">
-      <button class="tab-btn active" data-tab="tab1">1. 3-Algorithm Comparison &amp; IS 456 Design</button>
-      <button class="tab-btn" data-tab="tab2">2. ML Model Performance (ANN vs RF vs DT)</button>
-      <button class="tab-btn" data-tab="tab3">3. IS 456 Result Data &amp; Manual CSV Audit</button>
-      <button class="tab-btn" data-tab="tab4">4. Batch Footing Design (50–100 kN Steps)</button>
-    </div>
-
-    <!-- TAB 1 -->
-    <section id="tab1" class="tab-panel active">
-      <h3 style="color:var(--charcoal); margin:0 0 10px 0; font-size:0.98rem; font-weight:700;">1. Three-Algorithm Prediction &amp; Automatic IS 456:2000 Evaluation</h3>
-      <div class="cards-grid" id="algoCards">Loading ML predictions...</div>
-
-      <div class="panel-box" id="baselineSection">
-        <h3>2. Baseline Comparison: Conventional Manual Design vs. Exact IS 456 Optimizer vs. ML Models</h3>
-        <div class="table-scroll">
-          <table id="baselineTable"></table>
+        <div class="stat-card">
+          <div class="stat-head">
+            <div class="stat-lbl">Steel Grade</div>
+            <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="#101820" stroke-width="1.8"><path d="M4 8h16M4 16h16M8 4v16M16 4v16"/></svg>
+          </div>
+          <div class="stat-val">Fe 500</div>
+          <div class="stat-sub">HYSD Reinforcement</div>
         </div>
-        <div class="charts-2col">
-          <div><canvas id="costCompareChart"></canvas></div>
-          <div><canvas id="matCompareChart"></canvas></div>
+        <div class="stat-card">
+          <div class="stat-head">
+            <div class="stat-lbl">Clear Cover</div>
+            <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="#927252" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="8" y="8" width="8" height="8" stroke-dasharray="2 2"/></svg>
+          </div>
+          <div class="stat-val">30 mm</div>
+          <div class="stat-sub">Soil-Face Cover</div>
         </div>
       </div>
 
-      <div class="panel-box" id="diagramSection">
-        <h3 id="svgTitle">3. Optimized Square Footing Plan &amp; Cross-Section (IS 456:2000)</h3>
-        <div class="svg-grid">
-          <div id="svgPlan"></div>
-          <div id="svgSection"></div>
+      <div class="input-stage">
+        <h2 class="input-card-title">Configure Loading &amp; Geometry</h2>
+        <div class="input-card-grid">
+          <div class="eng-field">
+            <label for="axialLoad">Axial Service Load P</label>
+            <div class="eng-input-wrap">
+              <input id="axialLoad" type="number" min="500" max="2500" step="50" value="1200" />
+              <span class="unit-badge">kN</span>
+            </div>
+            <div class="range-hint">Supported Range: 500 – 2500 kN</div>
+          </div>
+          <div class="eng-field">
+            <label for="colWidth">Square Column Size bc</label>
+            <div class="eng-input-wrap">
+              <input id="colWidth" type="number" min="230" max="600" step="10" value="400" />
+              <span class="unit-badge">mm</span>
+            </div>
+            <div class="range-hint">Supported Range: 230 – 600 mm</div>
+          </div>
+        </div>
+        <div class="flow-strip">
+          <span class="flow-step">1. Input</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-step">2. Compare ML</span>
+          <span class="flow-arrow">→</span>
+          <span class="flow-step">3. View IS 456 &amp; Plan</span>
+        </div>
+        <div class="scroll-pill-wrap">
+          <a class="scroll-pill" href="#resultsStart">Scroll down for live results &amp; verification ↓</a>
         </div>
       </div>
 
-      <div class="no-print" style="display:flex; justify-content:center; margin-top:16px;">
-        <button class="btn" id="dlPdfBtn" style="padding:11px 24px; font-size:0.9rem;">Download PDF Design Report</button>
-      </div>
-    </section>
+      <div class="scene-gap"></div>
 
-    <!-- TAB 2 -->
-    <section id="tab2" class="tab-panel">
-      <div class="panel-box">
-        <h3>Multi-Target Model Evaluation (1,004 Train / 252 Test Samples)</h3>
-        <div id="bestBanner" class="pill-info" style="margin-bottom:12px;"></div>
-        <div class="table-scroll">
-          <table id="metricsTable"></table>
-        </div>
-        <div class="charts-2col">
-          <div><canvas id="r2Chart"></canvas></div>
-          <div><canvas id="mapeChart"></canvas></div>
-        </div>
+      <div id="resultsStart" class="tabs no-print">
+        <button class="tab-btn active" data-tab="tab1">1. 3-Algorithm Comparison &amp; IS 456 Design</button>
+        <button class="tab-btn" data-tab="tab2">2. ML Model Performance (ANN vs RF vs DT)</button>
+        <button class="tab-btn" data-tab="tab3">3. IS 456 Result Data &amp; Manual CSV Audit</button>
+        <button class="tab-btn" data-tab="tab4">4. Batch Footing Design (50–100 kN Steps)</button>
       </div>
 
-      <div class="panel-box">
-        <h3>Actual vs. Predicted Parity Plots &amp; Feature Importance</h3>
-        <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px; flex-wrap:wrap;">
-          <label for="parityTarget" style="font-weight:700; color:var(--charcoal);">Select Target Variable:</label>
-          <select id="parityTarget" style="padding:5px 10px; border:1px solid var(--border-strong); border-radius:6px; font-family:var(--mono);">
-            <option value="opt_cost_inr" selected>opt_cost_inr (Total Cost INR)</option>
-            <option value="opt_width_m">opt_width_m (Footing Width m)</option>
-            <option value="opt_depth_mm">opt_depth_mm (Overall Depth mm)</option>
-            <option value="opt_ast_mm2">opt_ast_mm2 (Steel Area mm²)</option>
-            <option value="concrete_vol_m3">concrete_vol_m3 (Concrete Vol m³)</option>
-            <option value="steel_weight_kg">steel_weight_kg (Steel Weight kg)</option>
-          </select>
-        </div>
-        <div class="charts-3col">
-          <div><canvas id="parityAnn"></canvas></div>
-          <div><canvas id="parityRf"></canvas></div>
-          <div><canvas id="parityDt"></canvas></div>
-        </div>
-        <div class="charts-2col" style="margin-top:14px;">
-          <div><canvas id="fiRfChart"></canvas></div>
-          <div><canvas id="fiDtChart"></canvas></div>
-        </div>
-      </div>
-    </section>
+      <!-- TAB 1 -->
+      <section id="tab1" class="tab-panel active">
+        <h3 class="section-hdr">1. Three-Algorithm Prediction &amp; Automatic IS 456:2000 Evaluation</h3>
+        <div class="cards-grid" id="algoCards">Loading ML predictions...</div>
 
-    <!-- TAB 3 -->
-    <section id="tab3" class="tab-panel">
-      <div class="panel-box">
-        <h3>IS 456:2000 Result Data &amp; Dataset Explorer</h3>
-        <p id="dsSummary" class="footer-note"></p>
-        <div class="table-scroll">
-          <table id="datasetTable"></table>
-        </div>
-      </div>
-      <div class="panel-box">
-        <h3>Upload &amp; Compare Your Manual Design CSV (Optional)</h3>
-        <p class="footer-note">Upload a CSV with <code>axial_load_kn</code> and <code>col_width_mm</code> to preview rows.</p>
-        <input id="csvUpload" type="file" accept=".csv" />
-        <div class="table-scroll" style="margin-top:10px;">
-          <table id="uploadPreviewTable"></table>
-        </div>
-      </div>
-    </section>
+        <div class="scene-gap"></div>
 
-    <!-- TAB 4 -->
-    <section id="tab4" class="tab-panel">
-      <div class="panel-box">
-        <h3>Batch Footing Optimization (500 – 2500 kN)</h3>
-        <div style="display:flex; gap:12px; align-items:end; flex-wrap:wrap; margin-bottom:12px;">
-          <div class="field" style="margin:0; width:190px;">
-            <label>Load Step (kN)</label>
-            <select id="batchStep">
-              <option value="50">50 kN</option>
-              <option value="100" selected>100 kN</option>
+        <div class="panel-box" id="baselineSection">
+          <h3>2. Baseline Comparison: Conventional Manual Design vs. Exact IS 456 Optimizer vs. ML Models</h3>
+          <div class="table-scroll">
+            <table id="baselineTable"></table>
+          </div>
+          <div class="charts-2col">
+            <div><canvas id="costCompareChart"></canvas></div>
+            <div><canvas id="matCompareChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="scene-gap"></div>
+
+        <div class="panel-box" id="diagramSection">
+          <h3 id="svgTitle">3. Optimized Square Footing Plan &amp; Cross-Section (IS 456:2000)</h3>
+          <div class="svg-grid">
+            <div id="svgPlan"></div>
+            <div id="svgSection"></div>
+          </div>
+        </div>
+
+        <div class="no-print" style="display:flex; justify-content:center; margin-top:20px;">
+          <button class="btn" id="dlPdfBtn" style="padding:12px 26px; font-size:0.92rem;">Download PDF Design Report</button>
+        </div>
+      </section>
+
+      <!-- TAB 2 -->
+      <section id="tab2" class="tab-panel">
+        <div class="panel-box">
+          <h3>Multi-Target Model Evaluation (1,004 Train / 252 Test Samples)</h3>
+          <div id="bestBanner" class="pill-info" style="margin-bottom:12px;"></div>
+          <div class="table-scroll">
+            <table id="metricsTable"></table>
+          </div>
+          <div class="charts-2col">
+            <div><canvas id="r2Chart"></canvas></div>
+            <div><canvas id="mapeChart"></canvas></div>
+          </div>
+        </div>
+        <div class="scene-gap"></div>
+        <div class="panel-box">
+          <h3>Actual vs. Predicted Parity Plots &amp; Feature Importance</h3>
+          <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px; flex-wrap:wrap;">
+            <label for="parityTarget" style="font-weight:700; color:var(--charcoal);">Select Target Variable:</label>
+            <select id="parityTarget" style="padding:5px 10px; border:1px solid var(--border-strong); border-radius:6px; font-family:var(--mono);">
+              <option value="opt_cost_inr" selected>opt_cost_inr (Total Cost INR)</option>
+              <option value="opt_width_m">opt_width_m (Footing Width m)</option>
+              <option value="opt_depth_mm">opt_depth_mm (Overall Depth mm)</option>
+              <option value="opt_ast_mm2">opt_ast_mm2 (Steel Area mm²)</option>
+              <option value="concrete_vol_m3">concrete_vol_m3 (Concrete Vol m³)</option>
+              <option value="steel_weight_kg">steel_weight_kg (Steel Weight kg)</option>
             </select>
           </div>
-          <div class="field" style="margin:0; width:190px;">
-            <label>Column Size (mm)</label>
-            <input id="batchCol" type="number" min="230" max="600" step="10" value="400" />
+          <div class="charts-3col">
+            <div><canvas id="parityAnn"></canvas></div>
+            <div><canvas id="parityRf"></canvas></div>
+            <div><canvas id="parityDt"></canvas></div>
           </div>
-          <button class="btn" id="runBatchBtn">Run Batch Comparison</button>
-          <button class="btn btn-outline" id="dlCsvBtn" style="display:none;">Download Batch CSV</button>
+          <div class="charts-2col" style="margin-top:14px;">
+            <div><canvas id="fiRfChart"></canvas></div>
+            <div><canvas id="fiDtChart"></canvas></div>
+          </div>
         </div>
-        <div class="table-scroll">
-          <table id="batchTable"></table>
-        </div>
-      </div>
-    </section>
-  </main>
+      </section>
 
-  <!-- RIGHT STICKY 3D SCROLL-DRIVEN CONSTRUCTION SCENE -->
-  <aside class="stage-column" aria-hidden="true">
-    <div class="stage-shell" id="stageShell">
-      <canvas id="constructionCanvas"></canvas>
-      <div class="stage-dots" id="stageDots">
-        <span class="stage-dot active"></span>
-        <span class="stage-dot"></span>
-        <span class="stage-dot"></span>
-        <span class="stage-dot"></span>
-        <span class="stage-dot"></span>
-        <span class="stage-dot"></span>
-        <span class="stage-dot"></span>
-        <span class="stage-dot"></span>
-      </div>
+      <!-- TAB 3 -->
+      <section id="tab3" class="tab-panel">
+        <div class="panel-box">
+          <h3>IS 456:2000 Result Data &amp; Dataset Explorer</h3>
+          <p id="dsSummary" class="footer-note"></p>
+          <div class="table-scroll">
+            <table id="datasetTable"></table>
+          </div>
+        </div>
+        <div class="scene-gap"></div>
+        <div class="panel-box">
+          <h3>Upload &amp; Compare Your Manual Design CSV (Optional)</h3>
+          <p class="footer-note">Upload a CSV with <code>axial_load_kn</code> and <code>col_width_mm</code> to preview rows.</p>
+          <input id="csvUpload" type="file" accept=".csv" />
+          <div class="table-scroll" style="margin-top:10px;">
+            <table id="uploadPreviewTable"></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4 -->
+      <section id="tab4" class="tab-panel">
+        <div class="panel-box">
+          <h3>Batch Footing Optimization (500 – 2500 kN)</h3>
+          <div style="display:flex; gap:12px; align-items:end; flex-wrap:wrap; margin-bottom:12px;">
+            <div class="field" style="margin:0; width:190px;">
+              <label>Load Step (kN)</label>
+              <select id="batchStep">
+                <option value="50">50 kN</option>
+                <option value="100" selected>100 kN</option>
+              </select>
+            </div>
+            <div class="field" style="margin:0; width:190px;">
+              <label>Column Size (mm)</label>
+              <input id="batchCol" type="number" min="230" max="600" step="10" value="400" />
+            </div>
+            <button class="btn" id="runBatchBtn">Run Batch Comparison</button>
+            <button class="btn btn-outline" id="dlCsvBtn" style="display:none;">Download Batch CSV</button>
+          </div>
+          <div class="table-scroll">
+            <table id="batchTable"></table>
+          </div>
+        </div>
+      </section>
     </div>
-  </aside>
+  </main>
 </div>
 
 <script>
@@ -794,18 +810,16 @@
   let charts = {}, lastBatchRows = [], lastDesignData = null;
 
   // =========================================================================
-  // SCROLL-DRIVEN 8-STAGE 3D CONSTRUCTION ENGINE (Three.js + 2D Fallback)
+  // 11-STAGE PHYSICALLY REALISTIC SCROLL-DRIVEN 3D CONSTRUCTION SITE (Three.js)
   // =========================================================================
-  (function initConstructionStory() {
+  (function initRealisticConstructionSite() {
     const canvas = $('constructionCanvas');
-    const shell = $('stageShell');
     const dots = Array.from(document.querySelectorAll('#stageDots .stage-dot'));
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let targetProgress = 0;
     let smoothProgress = 0;
     let pointerX = 0, pointerY = 0;
-    let visible = true;
 
     function clamp01(v) { return Math.max(0, Math.min(1, v)); }
     function smoothstep(a, b, x) {
@@ -814,29 +828,39 @@
     }
     function lerp(a, b, t) { return a + (b - a) * t; }
 
-    function updateScrollTarget() {
+    function updateScroll() {
       const h = document.documentElement;
       const maxS = Math.max(1, h.scrollHeight - window.innerHeight);
       targetProgress = clamp01(window.scrollY / maxS);
       $('scrollProgress').style.width = (targetProgress * 100) + '%';
-      const activeIdx = Math.min(7, Math.floor(targetProgress * 8));
-      dots.forEach((d, idx) => d.classList.toggle('active', idx === activeIdx));
+      const idx = Math.min(10, Math.floor(targetProgress * 11));
+      dots.forEach((d, i) => d.classList.toggle('active', i === idx));
     }
-    window.addEventListener('scroll', updateScrollTarget, { passive: true });
-    window.addEventListener('resize', updateScrollTarget, { passive: true });
+    window.addEventListener('scroll', updateScroll, { passive: true });
+    window.addEventListener('resize', updateScroll, { passive: true });
+    window.addEventListener('pointermove', (e) => {
+      pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
+      pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
+    }, { passive: true });
 
-    shell.addEventListener('pointermove', (e) => {
-      const r = shell.getBoundingClientRect();
-      pointerX = ((e.clientX - r.left) / r.width - 0.5) * 2;
-      pointerY = ((e.clientY - r.top) / r.height - 0.5) * 2;
-    });
+    // Procedural PBR Textures (zero external network fetches)
+    function makeProceduralTex(baseHex, speckHex, count, size = 256) {
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, size, size);
+      for (let i = 0; i < count; i++) {
+        ctx.fillStyle = speckHex;
+        ctx.globalAlpha = 0.08 + (i % 5) * 0.04;
+        const x = (i * 73) % size, y = (i * 137) % size;
+        ctx.fillRect(x, y, 2 + (i % 3), 2 + (i % 2));
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
 
-    const visObs = new IntersectionObserver((entries) => {
-      visible = entries[0].isIntersecting;
-    }, { threshold: 0.05 });
-    visObs.observe(shell);
-
-    // Check Three.js availability & WebGL support
     let useThree = typeof THREE !== 'undefined';
     let renderer = null;
     if (useThree) {
@@ -845,147 +869,233 @@
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      } catch (e) {
-        useThree = false;
-      }
+      } catch (e) { useThree = false; }
     }
 
     if (useThree && renderer) {
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-      camera.position.set(6.2, 5.2, 6.8);
+      scene.fog = new THREE.FogExp2(0xE6ECEF, 0.024);
 
-      // Lighting
-      scene.add(new THREE.AmbientLight(0xdbeafe, 0.72));
-      const sun = new THREE.DirectionalLight(0xfff6e5, 1.15);
-      sun.position.set(6, 10, 5);
+      const camera = new THREE.PerspectiveCamera(37, window.innerWidth / window.innerHeight, 0.1, 120);
+
+      // Daylight Architectural Lighting
+      scene.add(new THREE.HemisphereLight(0xF8FAFC, 0x8C735B, 0.92));
+      const sun = new THREE.DirectionalLight(0xFFF7E6, 1.35);
+      sun.position.set(8, 14, 7);
       sun.castShadow = true;
       sun.shadow.mapSize.set(1024, 1024);
+      sun.shadow.camera.near = 1; sun.shadow.camera.far = 35;
+      sun.shadow.camera.left = -8; sun.shadow.camera.right = 8;
+      sun.shadow.camera.top = 8; sun.shadow.camera.bottom = -8;
       scene.add(sun);
-      const rim = new THREE.DirectionalLight(0x2dd4bf, 0.45);
-      rim.position.set(-6, 4, -5);
-      scene.add(rim);
 
-      // Architectural Grid & Ground Group
-      const gridHelper = new THREE.GridHelper(10, 20, 0x176B70, 0x1e3342);
-      gridHelper.position.y = -0.02;
-      scene.add(gridHelper);
+      const soilTex = makeProceduralTex('#8E6F50', '#4A3623', 900);
+      const subSoilTex = makeProceduralTex('#6B5037', '#3B2919', 900);
+      const concTex = makeProceduralTex('#B5BFC2', '#7E8A8E', 1100);
+      const woodTex = makeProceduralTex('#936840', '#5E3F22', 600);
 
-      // 4 Surrounding Soil Quadrants (leave 3.4x3.4 pit cutout in center)
-      const soilTopMat = new THREE.MeshStandardMaterial({ color: 0x927252, roughness: 0.92, transparent: true, opacity: 1 });
-      const soilSubMat = new THREE.MeshStandardMaterial({ color: 0x6b5038, roughness: 0.95, transparent: true, opacity: 1 });
-      const soilGroup = new THREE.Group();
-      const pitHalf = 1.65, outer = 3.6;
-      const stripLen = outer * 2, sideW = outer - pitHalf;
-      function makeSoilBlock(w, d, x, z) {
+      // Persistent Site Ground Plane (Y = 0) with Sloped/Battered Pit Cutout
+      // Outer pit opening ±2.05, Pit floor ±1.65 at Y = -1.40
+      const soilTopMat = new THREE.MeshStandardMaterial({ map: soilTex, roughness: 0.95, transparent: true, opacity: 1 });
+      const soilSubMat = new THREE.MeshStandardMaterial({ map: subSoilTex, roughness: 0.96, transparent: true, opacity: 1 });
+      const groundGrid = new THREE.GridHelper(20, 40, 0x176B70, 0xB8C2C5);
+      groundGrid.position.y = 0.005;
+      groundGrid.material.transparent = true;
+      groundGrid.material.opacity = 0.28;
+      scene.add(groundGrid);
+
+      const pitHalfTop = 2.05, pitHalfBot = 1.65, outer = 9.0;
+      const bankW = outer - pitHalfTop;
+      const surroundSoil = new THREE.Group();
+      function addSoilSlab(w, d, x, z, isFrontRight = false) {
         const g = new THREE.Group();
-        const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.45, d), soilTopMat);
-        top.position.set(x, -0.225, z); top.receiveShadow = true;
-        const sub = new THREE.Mesh(new THREE.BoxGeometry(w, 0.85, d), soilSubMat);
-        sub.position.set(x, -0.875, z);
-        g.add(top, sub);
+        const mTop = new THREE.Mesh(new THREE.BoxGeometry(w, 0.55, d), isFrontRight ? soilTopMat.clone() : soilTopMat);
+        mTop.position.set(x, -0.275, z); mTop.receiveShadow = true;
+        const mSub = new THREE.Mesh(new THREE.BoxGeometry(w, 0.85, d), isFrontRight ? soilSubMat.clone() : soilSubMat);
+        mSub.position.set(x, -0.975, z);
+        g.add(mTop, mSub);
+        g.userData.isCutaway = isFrontRight;
         return g;
       }
-      soilGroup.add(
-        makeSoilBlock(stripLen, sideW, 0, -(pitHalf + sideW / 2)),
-        makeSoilBlock(stripLen, sideW, 0, (pitHalf + sideW / 2)),
-        makeSoilBlock(sideW, pitHalf * 2, -(pitHalf + sideW / 2), 0),
-        makeSoilBlock(sideW, pitHalf * 2, (pitHalf + sideW / 2), 0)
+      const frontRightSoil = addSoilSlab(bankW, pitHalfTop * 2 + bankW, pitHalfTop + bankW / 2, pitHalfTop / 2, true);
+      surroundSoil.add(
+        addSoilSlab(outer * 2, bankW, 0, -(pitHalfTop + bankW / 2)),
+        addSoilSlab(pitHalfTop + bankW, bankW, -(pitHalfTop + bankW / 2) + (pitHalfTop + bankW) / 2 - bankW / 2, pitHalfTop + bankW / 2),
+        addSoilSlab(bankW, pitHalfTop * 2, -(pitHalfTop + bankW / 2), 0),
+        frontRightSoil
       );
-      scene.add(soilGroup);
+      scene.add(surroundSoil);
 
-      // Pit Core Soil (drops/shrinks during excavation)
-      const pitCoreMat = new THREE.MeshStandardMaterial({ color: 0x876749, roughness: 0.94 });
-      const pitCore = new THREE.Mesh(new THREE.BoxGeometry(pitHalf * 2, 1.30, pitHalf * 2), pitCoreMat);
-      pitCore.position.set(0, -0.65, 0);
-      scene.add(pitCore);
-
-      // Excavated Soil Mound beside pit
-      const mound = new THREE.Mesh(
-        new THREE.ConeGeometry(0.95, 0.72, 14),
-        new THREE.MeshStandardMaterial({ color: 0x8c6d4f, roughness: 0.95 })
-      );
-      mound.position.set(-2.55, 0.34, 2.25);
-      mound.scale.set(0.01, 0.01, 0.01);
-      scene.add(mound);
-
-      // Stage 1: Survey Stakes & String Lines + Boundary Wireframe
-      const stakesGroup = new THREE.Group();
-      const stakeMat = new THREE.MeshStandardMaterial({ color: 0xC58D52, roughness: 0.5, metalness: 0.3 });
-      const corners = [[-1.65, -1.65], [1.65, -1.65], [1.65, 1.65], [-1.65, 1.65]];
-      corners.forEach(([cx, cz]) => {
-        const stake = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.025, 0.55, 8), stakeMat);
-        stake.position.set(cx, 0.25, cz);
-        stakesGroup.add(stake);
-      });
-      const stringGeo = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(-1.65, 0.42, -1.65), new THREE.Vector3(1.65, 0.42, -1.65),
-        new THREE.Vector3(1.65, 0.42, 1.65), new THREE.Vector3(-1.65, 0.42, 1.65),
-        new THREE.Vector3(-1.65, 0.42, -1.65)
-      ]);
-      const stringLine = new THREE.Line(stringGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.9 }));
-      stakesGroup.add(stringLine);
-      scene.add(stakesGroup);
-
-      // Stage 2: Simplified Articulated Excavator Arm
-      const excGroup = new THREE.Group();
-      const excMat = new THREE.MeshStandardMaterial({ color: 0xC58D52, roughness: 0.4, metalness: 0.4 });
-      const excDark = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
-      const excBody = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 0.8), excMat);
-      excBody.position.set(3.2, 0.45, -2.5);
-      const excCab = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), excDark);
-      excCab.position.set(3.15, 0.95, -2.45);
-      const boomPivot = new THREE.Group();
-      boomPivot.position.set(2.7, 0.55, -2.35);
-      const boom = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.16, 0.16), excMat);
-      boom.position.set(-0.95, 0.45, 0);
-      boom.rotation.z = -0.45;
-      const stickPivot = new THREE.Group();
-      stickPivot.position.set(-1.75, 0.85, 0);
-      const stick = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.35, 0.14), excMat);
-      stick.position.set(-0.2, -0.65, 0);
-      stick.rotation.z = -0.3;
-      const bucket = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.28, 0.34), excDark);
-      bucket.position.set(-0.4, -1.3, 0);
-      stickPivot.add(stick, bucket);
-      boomPivot.add(boom, stickPivot);
-      excGroup.add(excBody, excCab, boomPivot);
-      scene.add(excGroup);
-
-      // Stage 3: PCC Blinding Layer
-      const pccMat = new THREE.MeshStandardMaterial({ color: 0x9aa6aa, roughness: 0.85 });
-      const pcc = new THREE.Mesh(new THREE.BoxGeometry(3.26, 0.14, 3.26), pccMat);
-      pcc.position.set(0, -1.23, 0);
-      pcc.receiveShadow = true;
-      scene.add(pcc);
-
-      // Stage 4: Bottom Reinforcement Mesh (X bars then Y bars) + Column Starter Cage
-      const steelMat = new THREE.MeshStandardMaterial({ color: 0xC58D52, metalness: 0.72, roughness: 0.28 });
-      const rebarXGroup = new THREE.Group();
-      const rebarYGroup = new THREE.Group();
-      const barGeo = new THREE.CylinderGeometry(0.026, 0.026, 2.75, 8);
-      for (let i = -5; i <= 5; i++) {
-        const offset = i * 0.26;
-        const bx = new THREE.Mesh(barGeo, steelMat);
-        bx.rotation.z = Math.PI / 2;
-        bx.position.set(0, -1.07, offset);
-        rebarXGroup.add(bx);
-
-        const by = new THREE.Mesh(barGeo, steelMat);
-        by.rotation.x = Math.PI / 2;
-        by.position.set(offset, -1.02, 0);
-        rebarYGroup.add(by);
+      // Sloped / Battered Excavation Side Walls (realistic soil batter, NOT unsupported vertical cliffs)
+      const batterGroup = new THREE.Group();
+      const batterMat = new THREE.MeshStandardMaterial({ map: subSoilTex, roughness: 0.96, side: THREE.DoubleSide });
+      function makeBatterSlope(rotY) {
+        const geo = new THREE.PlaneGeometry(3.8, 1.46);
+        const m = new THREE.Mesh(geo, batterMat);
+        const piv = new THREE.Group();
+        m.position.set(0, -0.70, -1.85);
+        m.rotation.x = -0.27;
+        m.receiveShadow = true;
+        piv.add(m);
+        piv.rotation.y = rotY;
+        return piv;
       }
-      scene.add(rebarXGroup, rebarYGroup);
+      batterGroup.add(makeBatterSlope(0), makeBatterSlope(Math.PI / 2), makeBatterSlope(Math.PI), makeBatterSlope(-Math.PI / 2));
+      scene.add(batterGroup);
 
-      const colRebarGroup = new THREE.Group();
-      const vBarGeo = new THREE.CylinderGeometry(0.028, 0.028, 2.6, 8);
-      [[-0.22, -0.22], [0.22, -0.22], [0.22, 0.22], [-0.22, 0.22], [0, -0.22], [0, 0.22], [-0.22, 0], [0.22, 0]].forEach(([rx, rz]) => {
-        const vb = new THREE.Mesh(vBarGeo, steelMat);
-        vb.position.set(rx, 0.22, rz);
-        colRebarGroup.add(vb);
+      // Pit Floor Soil (exposed after excavation, Y = -1.40)
+      const pitFloor = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), new THREE.MeshStandardMaterial({ map: subSoilTex, roughness: 0.98 }));
+      pitFloor.rotation.x = -Math.PI / 2;
+      pitFloor.position.y = -1.40;
+      pitFloor.receiveShadow = true;
+      scene.add(pitFloor);
+
+      // 3 Layered Excavated Soil Blocks inside Pit (removed top-to-bottom in Stage 2)
+      const pitLayers = [
+        new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.45, 3.9), new THREE.MeshStandardMaterial({ map: soilTex, roughness: 0.95 })),
+        new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.48, 3.6), new THREE.MeshStandardMaterial({ map: subSoilTex, roughness: 0.96 })),
+        new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.47, 3.4), new THREE.MeshStandardMaterial({ map: subSoilTex, roughness: 0.97 })),
+      ];
+      pitLayers[0].position.y = -0.225; pitLayers[0].receiveShadow = true;
+      pitLayers[1].position.y = -0.69;
+      pitLayers[2].position.y = -1.165;
+      pitLayers.forEach(l => scene.add(l));
+
+      // Excavated Soil Mound outside pit (grows during Stage 2, shrinks during Stage 10 Backfill)
+      const moundMesh = new THREE.Mesh(
+        new THREE.ConeGeometry(1.35, 0.95, 18),
+        new THREE.MeshStandardMaterial({ map: soilTex, roughness: 0.96 })
+      );
+      moundMesh.position.set(-3.6, 0.45, 2.5);
+      moundMesh.castShadow = true; moundMesh.receiveShadow = true;
+      scene.add(moundMesh);
+
+      // Stage 1: Wooden Pegs, String Lines & Lime-Powder Markings on Ground
+      const stage1Group = new THREE.Group();
+      const pegMat = new THREE.MeshStandardMaterial({ color: 0x8F653E, roughness: 0.8 });
+      [[-1.8, -1.8], [1.8, -1.8], [1.8, 1.8], [-1.8, 1.8]].forEach(([x, z]) => {
+        const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.03, 0.45, 8), pegMat);
+        peg.position.set(x, 0.22, z); peg.castShadow = true;
+        stage1Group.add(peg);
       });
-      for (let y = -0.7; y <= 1.2; y += 0.38) {
+      const limeMat = new THREE.LineBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.92 });
+      const limeLoop = new THREE.LineLoop(
+        new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(-1.75, 0.02, -1.75), new THREE.Vector3(1.75, 0.02, -1.75),
+          new THREE.Vector3(1.75, 0.02, 1.75), new THREE.Vector3(-1.75, 0.02, 1.75)
+        ]),
+        limeMat
+      );
+      const stringLoop = new THREE.LineLoop(
+        new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(-1.8, 0.36, -1.8), new THREE.Vector3(1.8, 0.36, -1.8),
+          new THREE.Vector3(1.8, 0.36, 1.8), new THREE.Vector3(-1.8, 0.36, 1.8)
+        ]),
+        new THREE.LineBasicMaterial({ color: 0xC58D52, transparent: true, opacity: 0.95 })
+      );
+      stage1Group.add(limeLoop, stringLoop);
+      scene.add(stage1Group);
+
+      // Stage 2: Realistic Articulated Tracked Excavator (grounded at Y = 0)
+      const excRoot = new THREE.Group();
+      excRoot.position.set(4.1, 0, -1.2);
+      const trackMat = new THREE.MeshStandardMaterial({ color: 0x1E252B, roughness: 0.85 });
+      const cabYellow = new THREE.MeshStandardMaterial({ color: 0xD9822B, roughness: 0.4, metalness: 0.25 });
+      const glassMat = new THREE.MeshStandardMaterial({ color: 0x173242, roughness: 0.15, metalness: 0.6 });
+      const steelDark = new THREE.MeshStandardMaterial({ color: 0x2F3B45, metalness: 0.7, roughness: 0.35 });
+
+      const trackL = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.38, 0.42), trackMat);
+      trackL.position.set(0, 0.19, -0.58); trackL.castShadow = true;
+      const trackR = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.38, 0.42), trackMat);
+      trackR.position.set(0, 0.19, 0.58); trackR.castShadow = true;
+      const carbody = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.22, 0.9), steelDark);
+      carbody.position.set(0, 0.36, 0);
+      excRoot.add(trackL, trackR, carbody);
+
+      const excUpper = new THREE.Group();
+      excUpper.position.set(0, 0.52, 0);
+      const house = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.68, 1.38), cabYellow);
+      house.position.set(0.15, 0.34, 0); house.castShadow = true;
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.92, 0.65), glassMat);
+      cab.position.set(-0.22, 0.82, 0.32); cab.castShadow = true;
+      excUpper.add(house, cab);
+
+      const boomPivot = new THREE.Group();
+      boomPivot.position.set(-0.55, 0.48, -0.15);
+      const boomMesh = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.24, 0.22), cabYellow);
+      boomMesh.position.set(-1.1, 0.65, 0);
+      boomMesh.rotation.z = -0.52;
+      boomMesh.castShadow = true;
+      boomPivot.add(boomMesh);
+
+      const stickPivot = new THREE.Group();
+      stickPivot.position.set(-2.1, 1.25, 0);
+      const stickMesh = new THREE.Mesh(new THREE.BoxGeometry(0.20, 1.75, 0.18), cabYellow);
+      stickMesh.position.set(-0.22, -0.82, 0);
+      stickMesh.rotation.z = -0.26;
+      stickMesh.castShadow = true;
+      stickPivot.add(stickMesh);
+
+      const bucketPivot = new THREE.Group();
+      bucketPivot.position.set(-0.45, -1.65, 0);
+      const bucketMesh = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.42, 0.48), steelDark);
+      bucketMesh.position.set(-0.15, -0.15, 0);
+      bucketMesh.castShadow = true;
+      bucketPivot.add(bucketMesh);
+
+      stickPivot.add(bucketPivot);
+      boomPivot.add(stickPivot);
+      excUpper.add(boomPivot);
+      excRoot.add(excUpper);
+      scene.add(excRoot);
+
+      // Stage 4: PCC Blinding Layer (Y = -1.40 to -1.28)
+      const pccMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(3.22, 0.12, 3.22),
+        new THREE.MeshStandardMaterial({ map: concTex, color: 0xAAB5B8, roughness: 0.9 })
+      );
+      pccMesh.position.y = -1.34;
+      pccMesh.receiveShadow = true;
+      scene.add(pccMesh);
+
+      // Stage 5: Cover Blocks (50 mm spacers) + Bottom Rebar Mesh (X then Y) + Column Starter Cage
+      const coverBlocks = new THREE.Group();
+      const cbMat = new THREE.MeshStandardMaterial({ color: 0xD0D8DA, roughness: 0.85 });
+      [-1.0, 0, 1.0].forEach(x => [-1.0, 0, 1.0].forEach(z => {
+        const cb = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.06, 0.12), cbMat);
+        cb.position.set(x, -1.25, z);
+        coverBlocks.add(cb);
+      }));
+      scene.add(coverBlocks);
+
+      const rebarMat = new THREE.MeshStandardMaterial({ color: 0xC58D52, metalness: 0.78, roughness: 0.28 });
+      const rebarX = new THREE.Group(), rebarY = new THREE.Group();
+      const barGeo = new THREE.CylinderGeometry(0.024, 0.024, 2.58, 8);
+      for (let i = -5; i <= 5; i++) {
+        const off = i * 0.24;
+        const bx = new THREE.Mesh(barGeo, rebarMat);
+        bx.rotation.z = Math.PI / 2; bx.position.set(0, -1.20, off); bx.castShadow = true;
+        rebarX.add(bx);
+
+        const by = new THREE.Mesh(barGeo, rebarMat);
+        by.rotation.x = Math.PI / 2; by.position.set(off, -1.15, 0); by.castShadow = true;
+        rebarY.add(by);
+      }
+      scene.add(rebarX, rebarY);
+
+      const starterGroup = new THREE.Group();
+      const colCageGroup = new THREE.Group();
+      const starterBarGeo = new THREE.CylinderGeometry(0.026, 0.026, 1.05, 8);
+      const colExtBarGeo = new THREE.CylinderGeometry(0.026, 0.026, 1.45, 8);
+      [[-0.22, -0.22], [0.22, -0.22], [0.22, 0.22], [-0.22, 0.22], [0, -0.22], [0, 0.22], [-0.22, 0], [0.22, 0]].forEach(([rx, rz]) => {
+        const sb = new THREE.Mesh(starterBarGeo, rebarMat);
+        sb.position.set(rx, -0.65, rz);
+        starterGroup.add(sb);
+        const eb = new THREE.Mesh(colExtBarGeo, rebarMat);
+        eb.position.set(rx, 0.55, rz);
+        colCageGroup.add(eb);
+      });
+      for (let y = -0.55; y <= 1.25; y += 0.34) {
         const tie = new THREE.LineLoop(
           new THREE.BufferGeometry().setFromPoints([
             new THREE.Vector3(-0.24, y, -0.24), new THREE.Vector3(0.24, y, -0.24),
@@ -993,220 +1103,223 @@
           ]),
           new THREE.LineBasicMaterial({ color: 0xE5B985 })
         );
-        colRebarGroup.add(tie);
+        if (y < -0.1) starterGroup.add(tie);
+        else colCageGroup.add(tie);
       }
-      scene.add(colRebarGroup);
+      scene.add(starterGroup, colCageGroup);
 
-      // Stage 5: Formwork Panels (4 sides sliding inward)
-      const formMat = new THREE.MeshStandardMaterial({ color: 0x7c5836, roughness: 0.78 });
-      const formPanels = [
-        { mesh: new THREE.Mesh(new THREE.BoxGeometry(3.05, 0.74, 0.08), formMat), axis: 'z', dir: -1, base: -1.50 },
-        { mesh: new THREE.Mesh(new THREE.BoxGeometry(3.05, 0.74, 0.08), formMat), axis: 'z', dir: 1, base: 1.50 },
-        { mesh: new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.74, 3.05), formMat), axis: 'x', dir: -1, base: -1.50 },
-        { mesh: new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.74, 3.05), formMat), axis: 'x', dir: 1, base: 1.50 },
+      // Stage 6: Footing Formwork Panels (outside ±1.42, clear of ±1.29 rebar!) + Braces
+      const formMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.78 });
+      const footFormPanels = [
+        { g: new THREE.Mesh(new THREE.BoxGeometry(2.96, 0.64, 0.08), formMat), axis: 'z', dir: -1, pos: -1.42 },
+        { g: new THREE.Mesh(new THREE.BoxGeometry(2.96, 0.64, 0.08), formMat), axis: 'z', dir: 1, pos: 1.42 },
+        { g: new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.64, 2.96), formMat), axis: 'x', dir: -1, pos: -1.42 },
+        { g: new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.64, 2.96), formMat), axis: 'x', dir: 1, pos: 1.42 },
       ];
-      formPanels.forEach(p => { p.mesh.position.y = -0.80; scene.add(p.mesh); });
+      footFormPanels.forEach(p => { p.g.position.y = -0.96; p.g.castShadow = true; scene.add(p.g); });
 
-      // Stage 6 & 7: Concrete Footing Pad + Square Column + Backfill + Delivery Chute
-      const concMat = new THREE.MeshStandardMaterial({ color: 0xB8C2C5, roughness: 0.65, transparent: true, opacity: 1 });
-      const footingMesh = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.68, 2.9), concMat);
-      footingMesh.position.set(0, -0.82, 0);
-      footingMesh.castShadow = true; footingMesh.receiveShadow = true;
-      scene.add(footingMesh);
+      // Stage 7: Footing Concrete (Y = -1.28 to -0.68) + Pump Hose + Needle Vibrator
+      const footConcMat = new THREE.MeshStandardMaterial({ map: concTex, color: 0x808A8E, roughness: 0.65, transparent: true, opacity: 1 });
+      const footConc = new THREE.Mesh(new THREE.BoxGeometry(2.76, 0.60, 2.76), footConcMat);
+      footConc.castShadow = true; footConc.receiveShadow = true;
+      scene.add(footConc);
 
-      const colConcMat = new THREE.MeshStandardMaterial({ color: 0xC4CED1, roughness: 0.62, transparent: true, opacity: 1 });
-      const colMesh = new THREE.Mesh(new THREE.BoxGeometry(0.68, 1.9, 0.68), colConcMat);
-      colMesh.position.set(0, 0.45, 0);
-      colMesh.castShadow = true;
-      scene.add(colMesh);
-
-      const chute = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.11, 0.14, 2.2, 10),
+      const pumpHose = new THREE.Group();
+      const hosePipe = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.09, 0.11, 2.8, 10),
         new THREE.MeshStandardMaterial({ color: 0x176B70, metalness: 0.5, roughness: 0.35 })
       );
-      chute.position.set(1.1, 1.4, 0.4);
-      chute.rotation.z = 0.55;
-      scene.add(chute);
+      hosePipe.position.set(0.65, 0.8, 0.45);
+      hosePipe.rotation.z = 0.25;
+      pumpHose.add(hosePipe);
+      scene.add(pumpHose);
 
-      // Backfill Soil Translucent Cutaway
-      const backfillMat = new THREE.MeshStandardMaterial({ color: 0x927252, roughness: 0.92, transparent: true, opacity: 0 });
-      const backfill = new THREE.Mesh(new THREE.BoxGeometry(3.26, 0.48, 3.26), backfillMat);
-      backfill.position.set(0, -0.24, 0);
-      scene.add(backfill);
+      // Stage 9: Column Formwork & Column Concrete
+      const colFormPanels = [
+        { g: new THREE.Mesh(new THREE.BoxGeometry(0.76, 1.98, 0.06), formMat), axis: 'z', dir: -1, pos: -0.35 },
+        { g: new THREE.Mesh(new THREE.BoxGeometry(0.76, 1.98, 0.06), formMat), axis: 'z', dir: 1, pos: 0.35 },
+        { g: new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.98, 0.76), formMat), axis: 'x', dir: -1, pos: -0.35 },
+        { g: new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.98, 0.76), formMat), axis: 'x', dir: 1, pos: 0.35 },
+      ];
+      colFormPanels.forEach(p => { p.g.position.y = 0.31; p.g.castShadow = true; scene.add(p.g); });
 
-      // Stage 8: Blueprint Wireframes + Axial Load Arrow
-      const wireMat = new THREE.LineBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0 });
-      const footWire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.92, 0.70, 2.92)), wireMat);
-      footWire.position.copy(footingMesh.position);
-      const colWire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.70, 1.92, 0.70)), wireMat);
-      colWire.position.copy(colMesh.position);
+      const colConcMat = new THREE.MeshStandardMaterial({ map: concTex, color: 0xB8C2C5, roughness: 0.6, transparent: true, opacity: 1 });
+      const colConc = new THREE.Mesh(new THREE.BoxGeometry(0.64, 1.95, 0.64), colConcMat);
+      colConc.castShadow = true; colConc.receiveShadow = true;
+      scene.add(colConc);
+
+      // Stage 10: Backfill Soil Quadrants (around ±0.35 column, NEVER penetrating solid concrete!)
+      const backfillGroup = new THREE.Group();
+      const bfMat = new THREE.MeshStandardMaterial({ map: soilTex, roughness: 0.94, transparent: true, opacity: 1 });
+      const bfFrontRightMat = new THREE.MeshStandardMaterial({ map: soilTex, roughness: 0.94, transparent: true, opacity: 1 });
+      const bfParts = [
+        new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.68, 1.35), bfMat),
+        new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.68, 2.05), bfMat),
+        new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.68, 0.7), bfMat),
+        new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.68, 1.7), bfFrontRightMat),
+      ];
+      bfParts[0].position.set(0, -0.34, -1.0);
+      bfParts[1].position.set(-1.02, -0.34, 0.7);
+      bfParts[2].position.set(1.02, -0.34, 0.0);
+      bfParts[3].position.set(0.85, -0.34, 0.85);
+      bfParts.forEach(m => backfillGroup.add(m));
+      scene.add(backfillGroup);
+
+      // Stage 11: Wireframes + Axial Load Arrow
+      const wireMat = new THREE.LineBasicMaterial({ color: 0x176B70, transparent: true, opacity: 0 });
+      const footWire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.78, 0.62, 2.78)), wireMat);
+      footWire.position.set(0, -0.98, 0);
+      const colWire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.66, 1.97, 0.66)), wireMat);
+      colWire.position.set(0, 0.295, 0);
       scene.add(footWire, colWire);
 
-      const arrowGroup = new THREE.Group();
-      const arrowMat = new THREE.MeshBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0 });
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.95, 10), arrowMat);
-      shaft.position.y = 2.25;
-      const head = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.34, 12), arrowMat);
-      head.position.y = 1.68;
-      head.rotation.x = Math.PI;
-      arrowGroup.add(shaft, head);
-      scene.add(arrowGroup);
+      const loadArrow = new THREE.Group();
+      const arrowMat = new THREE.MeshBasicMaterial({ color: 0x176B70, transparent: true, opacity: 0 });
+      const aShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.95, 10), arrowMat);
+      aShaft.position.y = 2.15;
+      const aHead = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.36, 12), arrowMat);
+      aHead.position.y = 1.56; aHead.rotation.x = Math.PI;
+      loadArrow.add(aShaft, aHead);
+      scene.add(loadArrow);
 
-      function resizeRenderer() {
-        const w = shell.clientWidth, h = shell.clientHeight;
-        if (w > 0 && h > 0) {
-          renderer.setSize(w, h, false);
-          camera.aspect = w / h;
-          camera.updateProjectionMatrix();
-        }
+      function handleResize() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
       }
-      resizeRenderer();
-      window.addEventListener('resize', resizeRenderer);
+      handleResize();
+      window.addEventListener('resize', handleResize);
 
       let clockT = 0;
-      function applyStageTimeline(p) {
-        // Stage 1 (0.00 - 0.12): Site Marking & Stakes
-        const s1 = smoothstep(0.01, 0.10, p);
-        const s1Fade = 1 - smoothstep(0.24, 0.34, p);
-        stakesGroup.visible = s1 > 0.01 && s1Fade > 0.01;
-        stakesGroup.scale.y = Math.max(0.01, s1);
-        stringLine.material.opacity = 0.9 * s1 * s1Fade;
+      function apply11Stages(p) {
+        // Stage 1 (0.00 - 0.08): Site Setting Out (Pegs, Lime Powder, String Lines)
+        const s1 = smoothstep(0.0, 0.07, p) * (1 - smoothstep(0.16, 0.24, p));
+        stage1Group.visible = s1 > 0.02;
+        stage1Group.scale.y = Math.max(0.01, smoothstep(0.0, 0.06, p));
 
-        // Stage 2 (0.12 - 0.28): Excavation + Excavator
-        const s2 = smoothstep(0.10, 0.28, p);
-        pitCore.scale.y = Math.max(0.001, 1 - s2);
-        pitCore.position.y = -1.30 + (1 - s2) * 0.65;
-        pitCore.visible = s2 < 0.99;
-        const moundS = smoothstep(0.14, 0.28, p) * (1 - smoothstep(0.78, 0.90, p) * 0.6);
-        mound.scale.setScalar(Math.max(0.001, moundS));
-        mound.visible = moundS > 0.02;
+        // Stage 2 & 3 (0.08 - 0.30): Articulated Excavator Digging Top-to-Bottom & Mound Growth
+        const excVis = smoothstep(0.07, 0.12, p) * (1 - smoothstep(0.24, 0.31, p));
+        excRoot.visible = excVis > 0.02;
+        excRoot.position.x = lerp(6.8, 4.1, smoothstep(0.07, 0.13, p)) + smoothstep(0.24, 0.31, p) * 3.8;
+        const digCycle = p * 40;
+        excUpper.rotation.y = Math.sin(digCycle) * 0.45;
+        boomPivot.rotation.z = -0.15 + Math.sin(digCycle * 2) * 0.22;
+        stickPivot.rotation.z = Math.cos(digCycle * 2) * 0.25;
+        bucketPivot.rotation.z = Math.sin(digCycle * 2) * 0.45;
 
-        const excIn = smoothstep(0.10, 0.18, p) * (1 - smoothstep(0.27, 0.36, p));
-        excGroup.visible = excIn > 0.02;
-        excGroup.position.x = lerp(3.0, 0.0, smoothstep(0.10, 0.18, p)) + smoothstep(0.27, 0.36, p) * 3.5;
-        boomPivot.rotation.z = Math.sin(p * 32) * 0.12;
-        stickPivot.rotation.z = Math.cos(p * 32) * 0.18;
+        const dig1 = smoothstep(0.09, 0.15, p);
+        const dig2 = smoothstep(0.14, 0.20, p);
+        const dig3 = smoothstep(0.19, 0.25, p);
+        pitLayers[0].visible = dig1 < 0.98; pitLayers[0].scale.y = Math.max(0.001, 1 - dig1);
+        pitLayers[1].visible = dig2 < 0.98; pitLayers[1].scale.y = Math.max(0.001, 1 - dig2);
+        pitLayers[2].visible = dig3 < 0.98; pitLayers[2].scale.y = Math.max(0.001, 1 - dig3);
 
-        // Stage 3 (0.28 - 0.40): PCC Blinding
-        const s3 = smoothstep(0.27, 0.39, p);
-        pcc.visible = s3 > 0.01;
-        pcc.scale.set(s3, 1, s3);
+        const moundGrow = smoothstep(0.10, 0.24, p);
+        const moundShrink = smoothstep(0.89, 0.95, p);
+        const moundS = moundGrow * (1 - moundShrink * 0.92);
+        moundMesh.visible = moundS > 0.02;
+        moundMesh.scale.setScalar(Math.max(0.001, moundS));
 
-        // Stage 4 (0.40 - 0.56): Reinforcement Mesh (X -> Y -> Column Starter)
-        const s4x = smoothstep(0.39, 0.47, p);
-        const s4y = smoothstep(0.45, 0.53, p);
-        const s4c = smoothstep(0.50, 0.58, p);
-        rebarXGroup.visible = s4x > 0.01;
-        rebarXGroup.children.forEach((b, idx) => {
-          const t = clamp01((s4x * 1.3) - idx * 0.025);
-          b.scale.y = Math.max(0.001, t);
+        // Stage 4 (0.30 - 0.38): PCC Blinding Bed
+        const s4 = smoothstep(0.29, 0.37, p);
+        pccMesh.visible = s4 > 0.01;
+        pccMesh.scale.set(s4, 1, s4);
+
+        // Stage 5 (0.38 - 0.50): Cover Blocks -> X Rebar -> Y Rebar -> Column Starter Cage
+        const s5cb = smoothstep(0.37, 0.41, p);
+        coverBlocks.visible = s5cb > 0.01;
+        coverBlocks.scale.setScalar(Math.max(0.001, s5cb));
+
+        const s5x = smoothstep(0.40, 0.44, p);
+        const s5y = smoothstep(0.43, 0.47, p);
+        const s5st = smoothstep(0.46, 0.51, p);
+        rebarX.visible = s5x > 0.01;
+        rebarX.children.forEach((b, i) => { b.scale.y = Math.max(0.001, clamp01(s5x * 1.25 - i * 0.02)); });
+        rebarY.visible = s5y > 0.01;
+        rebarY.children.forEach((b, i) => { b.scale.y = Math.max(0.001, clamp01(s5y * 1.25 - i * 0.02)); });
+        starterGroup.visible = s5st > 0.01;
+        starterGroup.scale.y = Math.max(0.001, s5st);
+
+        // Stage 6 (0.50 - 0.60): Footing Formwork In, Stage 8 (0.76 - 0.81): Strip after Curing
+        const ffIn = smoothstep(0.50, 0.58, p);
+        const ffOut = smoothstep(0.76, 0.81, p);
+        const ffVis = ffIn * (1 - ffOut);
+        footFormPanels.forEach(fp => {
+          fp.g.visible = ffVis > 0.02;
+          const offset = fp.pos + fp.dir * (1 - ffIn) * 0.9 + fp.dir * ffOut * 1.1;
+          if (fp.axis === 'z') fp.g.position.z = offset; else fp.g.position.x = offset;
         });
-        rebarYGroup.visible = s4y > 0.01;
-        rebarYGroup.children.forEach((b, idx) => {
-          const t = clamp01((s4y * 1.3) - idx * 0.025);
-          b.scale.y = Math.max(0.001, t);
+
+        // Stage 7 & 8 (0.60 - 0.80): Footing Concrete Pour & Hardening/Curing Transition
+        const s7 = smoothstep(0.60, 0.72, p);
+        footConc.visible = s7 > 0.01;
+        footConc.scale.y = Math.max(0.001, s7);
+        footConc.position.y = -1.28 + s7 * 0.30;
+        const cureFoot = smoothstep(0.72, 0.78, p);
+        footConcMat.color.setRGB(lerp(0.46, 0.72, cureFoot), lerp(0.51, 0.76, cureFoot), lerp(0.53, 0.77, cureFoot));
+
+        const pumpVis = smoothstep(0.59, 0.63, p) * (1 - smoothstep(0.71, 0.75, p));
+        pumpHose.visible = pumpVis > 0.02;
+        pumpHose.position.y = lerp(2.5, 0, pumpVis);
+
+        // Stage 9 (0.80 - 0.89): Column Cage -> Column Formwork -> Column Concrete -> Strip
+        const colCageT = smoothstep(0.79, 0.83, p);
+        colCageGroup.visible = colCageT > 0.01;
+        colCageGroup.scale.y = Math.max(0.001, colCageT);
+
+        const cfIn = smoothstep(0.82, 0.85, p);
+        const cfOut = smoothstep(0.875, 0.905, p);
+        const cfVis = cfIn * (1 - cfOut);
+        colFormPanels.forEach(cp => {
+          cp.g.visible = cfVis > 0.02;
+          const offset = cp.pos + cp.dir * (1 - cfIn) * 0.7 + cp.dir * cfOut * 0.9;
+          if (cp.axis === 'z') cp.g.position.z = offset; else cp.g.position.x = offset;
         });
-        colRebarGroup.visible = s4c > 0.01;
-        colRebarGroup.scale.y = Math.max(0.001, s4c);
-        colRebarGroup.position.y = -1.0 * (1 - s4c);
 
-        // Stage 5 (0.56 - 0.68): Formwork Panels Slide In, then Remove in Stage 7 (0.80 - 0.86)
-        const fIn = smoothstep(0.56, 0.66, p);
-        const fOut = smoothstep(0.80, 0.86, p);
-        const fVis = fIn * (1 - fOut);
-        formPanels.forEach(fp => {
-          fp.mesh.visible = fVis > 0.02;
-          const slide = fp.base + fp.dir * (1 - fIn) * 1.4 + fp.dir * fOut * 1.6;
-          if (fp.axis === 'z') fp.mesh.position.z = slide;
-          else fp.mesh.position.x = slide;
-        });
+        const colPour = smoothstep(0.84, 0.88, p);
+        colConc.visible = colPour > 0.01;
+        colConc.scale.y = Math.max(0.001, colPour);
+        colConc.position.y = -0.68 + colPour * 0.975;
 
-        // Stage 6 (0.68 - 0.80): Concrete Pouring & Curing
-        const s6 = smoothstep(0.67, 0.79, p);
-        footingMesh.visible = s6 > 0.01;
-        footingMesh.scale.y = Math.max(0.001, s6);
-        footingMesh.position.y = -1.16 + s6 * 0.34;
-        const cureT = smoothstep(0.76, 0.83, p);
-        concMat.color.setRGB(lerp(0.55, 0.72, cureT), lerp(0.60, 0.76, cureT), lerp(0.62, 0.77, cureT));
+        // Stage 10 (0.89 - 0.95): Layered Backfill around Column/Footing
+        const bfT = smoothstep(0.89, 0.945, p);
+        backfillGroup.visible = bfT > 0.01;
+        backfillGroup.scale.y = Math.max(0.001, bfT);
+        backfillGroup.position.y = -0.68 + bfT * 0.34;
 
-        const chuteVis = smoothstep(0.66, 0.71, p) * (1 - smoothstep(0.78, 0.83, p));
-        chute.visible = chuteVis > 0.02;
-        chute.position.y = lerp(3.4, 1.35, chuteVis);
+        // Stage 11 (0.95 - 1.00): Cutaway Soil, Semi-Transparent Concrete X-Ray & Axial Load
+        const s11 = smoothstep(0.94, 0.99, p);
+        bfFrontRightMat.opacity = lerp(1.0, 0.18, s11);
+        frontRightSoil.children.forEach(m => { m.material.opacity = lerp(1.0, 0.18, s11); });
+        footConcMat.opacity = lerp(1.0, 0.40, s11);
+        colConcMat.opacity = lerp(1.0, 0.45, s11);
+        wireMat.opacity = s11 * 0.85;
+        arrowMat.opacity = s11;
+        loadArrow.visible = s11 > 0.02;
+        loadArrow.position.y = reducedMotion ? 0 : Math.sin(clockT * 2.5) * 0.07;
 
-        // Stage 7 (0.80 - 0.90): Column Completion & Soil Backfill Cutaway
-        const s7col = smoothstep(0.79, 0.88, p);
-        colMesh.visible = s7col > 0.01;
-        colMesh.scale.y = Math.max(0.001, s7col);
-        colMesh.position.y = -0.50 + s7col * 0.95;
-
-        const s7fill = smoothstep(0.84, 0.92, p);
-        backfill.visible = s7fill > 0.01;
-        backfillMat.opacity = s7fill * 0.32;
-
-        // Stage 8 (0.90 - 1.00): Structural Engineering X-Ray, Wireframe & Axial Load Arrow
-        const s8 = smoothstep(0.89, 0.98, p);
-        concMat.opacity = lerp(1.0, 0.40, s8);
-        colConcMat.opacity = lerp(1.0, 0.45, s8);
-        wireMat.opacity = s8 * 0.85;
-        arrowMat.opacity = s8;
-        arrowGroup.visible = s8 > 0.02;
-        arrowGroup.position.y = reducedMotion ? 0 : Math.sin(clockT * 2.5) * 0.08;
-
-        // Smooth Cinematic Camera Orbit & Zoom across stages
-        const camAngle = lerp(0.72, 1.12, p) + (s8 * Math.sin(clockT * 0.4) * 0.22) + pointerX * 0.14;
-        const camRadius = lerp(9.2, 7.6, smoothstep(0.30, 0.55, p)) + smoothstep(0.75, 1.0, p) * 1.1;
-        const camHeight = lerp(5.4, 4.3, smoothstep(0.15, 0.55, p)) + pointerY * 0.25;
-        camera.position.set(Math.sin(camAngle) * camRadius, camHeight, Math.cos(camAngle) * camRadius);
-        camera.lookAt(0, lerp(-0.3, 0.15, smoothstep(0.7, 1.0, p)), 0);
+        // Cinematic Camera Choreography (framed slightly right of center on desktop so left track stays clean)
+        const camYaw = lerp(0.68, 0.98, p) + (s11 * Math.sin(clockT * 0.35) * 0.15) + pointerX * 0.08;
+        const camDist = lerp(10.6, 8.2, smoothstep(0.25, 0.50, p)) + smoothstep(0.78, 1.0, p) * 0.9;
+        const camH = lerp(5.8, 4.0, smoothstep(0.20, 0.52, p)) + smoothstep(0.78, 0.98, p) * 0.8 + pointerY * 0.18;
+        camera.position.set(Math.sin(camYaw) * camDist, camH, Math.cos(camYaw) * camDist);
+        // Shift lookAt slightly left in camera space so the footing sits prominently in the right open space on desktop
+        const lookShift = window.innerWidth >= 1060 ? -1.45 : 0;
+        camera.lookAt(lookShift, lerp(-0.35, 0.1, smoothstep(0.75, 1.0, p)), 0);
       }
 
-      function tick() {
-        requestAnimationFrame(tick);
-        if (!visible || document.hidden) return;
-        clockT += 0.025;
-        smoothProgress = reducedMotion ? targetProgress : lerp(smoothProgress, targetProgress, 0.1);
-        applyStageTimeline(smoothProgress);
+      function loop() {
+        requestAnimationFrame(loop);
+        if (document.hidden) return;
+        clockT += 0.022;
+        smoothProgress = reducedMotion ? targetProgress : lerp(smoothProgress, targetProgress, 0.10);
+        apply11Stages(smoothProgress);
         renderer.render(scene, camera);
       }
-      updateScrollTarget();
-      applyStageTimeline(0);
+      updateScroll();
+      apply11Stages(targetProgress);
       renderer.render(scene, camera);
-      requestAnimationFrame(tick);
-    } else {
-      // Lightweight 2D Canvas Isometric Fallback if WebGL unavailable
-      const ctx = canvas.getContext('2d');
-      function render2DFallback() {
-        const w = canvas.width = shell.clientWidth || 380;
-        const h = canvas.height = shell.clientHeight || 480;
-        ctx.clearRect(0, 0, w, h);
-        const p = smoothProgress;
-        const cx = w / 2, cy = h * 0.56;
-        ctx.strokeStyle = 'rgba(23, 107, 112, 0.5)';
-        ctx.strokeRect(cx - 110, cy - 70, 220, 140);
-        if (p > 0.12) {
-          ctx.fillStyle = 'rgba(146, 114, 82, 0.35)';
-          ctx.fillRect(cx - 95, cy - 55, 190, 110);
-        }
-        if (p > 0.40) {
-          ctx.strokeStyle = '#C58D52';
-          for (let i = -70; i <= 70; i += 20) {
-            ctx.beginPath(); ctx.moveTo(cx - 80, cy + i * 0.5); ctx.lineTo(cx + 80, cy + i * 0.5); ctx.stroke();
-          }
-        }
-        if (p > 0.68) {
-          ctx.fillStyle = p > 0.9 ? 'rgba(184, 194, 197, 0.45)' : 'rgba(184, 194, 197, 0.85)';
-          ctx.fillRect(cx - 85, cy - 45, 170, 90);
-          ctx.fillRect(cx - 22, cy - 85, 44, 70);
-        }
-      }
-      function loop2d() {
-        requestAnimationFrame(loop2d);
-        if (!visible || document.hidden) return;
-        smoothProgress = lerp(smoothProgress, targetProgress, 0.12);
-        render2DFallback();
-      }
-      updateScrollTarget();
-      requestAnimationFrame(loop2d);
+      requestAnimationFrame(loop);
     }
   })();
 
