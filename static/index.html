@@ -64,35 +64,41 @@
 
     /* Sleek Sidebar */
     .sidebar {
-      background: var(--bg-sidebar);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
       border-right: 1px solid var(--border);
       padding: 20px 16px;
-      box-shadow: 2px 0 12px rgba(15, 23, 42, 0.03);
+      box-shadow: 4px 0 20px rgba(15, 23, 42, 0.04);
     }
     .sidebar-brand {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 0.96rem;
+      gap: 9px;
+      font-size: 0.98rem;
       font-weight: 800;
       color: var(--navy);
       margin: 0 0 14px 0;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      border-bottom: 2px solid #e2e8f0;
     }
     .sidebar-dot {
-      width: 9px;
-      height: 9px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
-      background: var(--blue-primary);
-      box-shadow: 0 0 0 3px #dbeafe;
+      background: linear-gradient(135deg, #1d4ed8, #0284c7);
+      box-shadow: 0 0 0 4px #dbeafe;
     }
     .side-box {
-      background: #f8fafc;
+      background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 12px;
+      border-top: 2.5px solid #1e3a8a;
+      border-radius: 11px;
+      padding: 13px;
+      margin-bottom: 13px;
+      box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .side-box:hover {
+      box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.09);
     }
     .side-box h3 {
       font-size: 0.72rem;
@@ -269,42 +275,97 @@
     .stats-strip {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-      max-width: 960px;
-      margin: -34px auto 0 auto;
-      padding: 0 14px;
+      gap: 13px;
+      max-width: 980px;
+      margin: -36px auto 0 auto;
+      padding: 0 16px;
       position: relative;
       z-index: 5;
     }
     @media (max-width: 820px) { .stats-strip { grid-template-columns: repeat(2, 1fr); } }
     .stat-card {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 14px;
-      box-shadow: 0 6px 18px -4px rgba(15, 23, 42, 0.09);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      border-top: 3px solid #0284c7;
+      border-radius: 13px;
+      padding: 12px 14px;
+      box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.12);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
     }
-    .stat-lbl { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
-    .stat-val { font-family: var(--mono); font-size: 1.02rem; font-weight: 700; color: var(--navy); margin-top: 3px; }
-    .stat-sub { font-size: 0.7rem; color: #059669; font-weight: 600; margin-top: 2px; }
+    .stat-card:nth-child(2) { border-top-color: #d97706; }
+    .stat-card:nth-child(3) { border-top-color: #1d4ed8; }
+    .stat-card:nth-child(4) { border-top-color: #0f766e; }
+    .stat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px -6px rgba(15, 23, 42, 0.16);
+    }
+    .stat-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .stat-icon { width: 18px; height: 18px; opacity: 0.85; flex-shrink: 0; }
+    .stat-lbl { font-size: 0.67rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    .stat-val { font-family: var(--mono); font-size: 1.04rem; font-weight: 700; color: var(--navy); margin-top: 4px; }
+    .stat-sub { font-size: 0.7rem; color: #0f766e; font-weight: 600; margin-top: 2px; }
 
-    /* Center Input Card Stage */
+    /* Contrasting Warm Sandstone / Ice-Sky Input Stage */
+    @keyframes stageGridMove {
+      0% { background-position: 0 0, 0 0, 0 0; }
+      100% { background-position: 36px 36px, 0 0, 0 0; }
+    }
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes fadeUpIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     .input-stage {
+      position: relative;
+      overflow: hidden;
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding-top: 18px;
+      padding: 24px 20px;
+      margin-top: 14px;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      background-color: #fffbf2;
+      background-image:
+        radial-gradient(rgba(180, 83, 9, 0.10) 1px, transparent 1px),
+        radial-gradient(circle at 12% 20%, rgba(217, 119, 6, 0.11), transparent 42%),
+        linear-gradient(135deg, #fffbeb 0%, #f8fafc 52%, #e0f2fe 100%);
+      background-size: 24px 24px, 100% 100%, 100% 100%;
+      animation: stageGridMove 20s linear infinite;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 20px -6px rgba(15, 23, 42, 0.06);
     }
+    .stage-svg-left, .stage-svg-right {
+      position: absolute;
+      bottom: 14px;
+      width: 175px;
+      opacity: 0.34;
+      pointer-events: none;
+      animation: gentleBob 6s ease-in-out infinite;
+    }
+    .stage-svg-left { left: 18px; }
+    .stage-svg-right { right: 18px; animation-delay: 1.5s; }
+    @media (max-width: 1120px) { .stage-svg-left, .stage-svg-right { display: none; } }
+
     .input-card {
+      position: relative;
+      z-index: 2;
       width: 100%;
-      max-width: 760px;
-      background: #ffffff;
-      border: 1px solid var(--border);
+      max-width: 740px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid #cbd5e1;
+      border-top: 3.5px solid #d97706;
       border-radius: 16px;
       padding: 24px 28px;
-      box-shadow: 0 10px 28px -6px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 14px 32px -8px rgba(15, 23, 42, 0.11);
+      animation: fadeUpIn 0.6s ease-out both;
     }
     .input-card-title {
       font-size: 0.96rem;
@@ -645,22 +706,34 @@
 
         <div class="stats-strip">
           <div class="stat-card">
-            <div class="stat-lbl">Safe Bearing Capacity</div>
+            <div class="stat-head">
+              <div class="stat-lbl">Safe Bearing Capacity</div>
+              <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><path d="M3 17h18M5 20h14M12 4v10m-4-4l4 4 4-4"/></svg>
+            </div>
             <div class="stat-val">200 kN/m²</div>
             <div class="stat-sub">Fixed Soil Stratum</div>
           </div>
           <div class="stat-card">
-            <div class="stat-lbl">Concrete Grade</div>
+            <div class="stat-head">
+              <div class="stat-lbl">Concrete Grade</div>
+              <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/></svg>
+            </div>
             <div class="stat-val">M25 (25 MPa)</div>
             <div class="stat-sub">IS 456:2000</div>
           </div>
           <div class="stat-card">
-            <div class="stat-lbl">Steel Grade</div>
+            <div class="stat-head">
+              <div class="stat-lbl">Steel Grade</div>
+              <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2"><path d="M4 8h16M4 16h16M8 4v16M16 4v16"/></svg>
+            </div>
             <div class="stat-val">Fe 500</div>
             <div class="stat-sub">HYSD Reinforcement</div>
           </div>
           <div class="stat-card">
-            <div class="stat-lbl">Clear Cover</div>
+            <div class="stat-head">
+              <div class="stat-lbl">Clear Cover</div>
+              <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="8" y="8" width="8" height="8" stroke-dasharray="2 2"/></svg>
+            </div>
             <div class="stat-val">30 mm</div>
             <div class="stat-sub">Soil-Face Cover</div>
           </div>
@@ -668,6 +741,31 @@
       </div>
 
       <div class="input-stage">
+        <!-- Left Animated Excavation & Concrete Footing Cross-Section -->
+        <svg class="stage-svg-left" viewBox="0 0 180 140" fill="none">
+          <path d="M10 48 L32 48 L32 118 L148 118 L148 48 L170 48" stroke="#b45309" stroke-width="2" stroke-dasharray="4 3"/>
+          <path d="M12 124 L168 124" stroke="#92400e" stroke-width="1.5"/>
+          <rect x="42" y="84" width="96" height="28" rx="2" fill="rgba(29,78,216,0.14)" stroke="#1e3a8a" stroke-width="1.8"/>
+          <rect x="76" y="34" width="28" height="50" fill="rgba(30,58,138,0.16)" stroke="#1e3a8a" stroke-width="1.8"/>
+          <line x1="48" y1="104" x2="132" y2="104" stroke="#d97706" stroke-width="2.4"/>
+          <g class="hero-anim-arrow">
+            <line x1="90" y1="6" x2="90" y2="28" stroke="#d97706" stroke-width="2.6"/>
+            <polygon points="84,24 96,24 90,32" fill="#d97706"/>
+          </g>
+        </svg>
+        <!-- Right Animated Concentric Square Footing Plan & Rebar Mesh -->
+        <svg class="stage-svg-right" viewBox="0 0 160 140" fill="none">
+          <rect x="20" y="14" width="120" height="112" rx="4" fill="rgba(2,132,199,0.08)" stroke="#1e3a8a" stroke-width="1.8"/>
+          <line x1="30" y1="36" x2="130" y2="36" stroke="#0284c7" stroke-opacity="0.45"/>
+          <line x1="30" y1="58" x2="130" y2="58" stroke="#0284c7" stroke-opacity="0.45"/>
+          <line x1="30" y1="80" x2="130" y2="80" stroke="#0284c7" stroke-opacity="0.45"/>
+          <line x1="30" y1="102" x2="130" y2="102" stroke="#0284c7" stroke-opacity="0.45"/>
+          <line x1="48" y1="22" x2="48" y2="118" stroke="#0284c7" stroke-opacity="0.45"/>
+          <line x1="80" y1="22" x2="80" y2="118" stroke="#0284c7" stroke-opacity="0.45"/>
+          <line x1="112" y1="22" x2="112" y2="118" stroke="#0284c7" stroke-opacity="0.45"/>
+          <rect x="46" y="36" width="68" height="68" stroke="#d97706" stroke-width="1.6" stroke-dasharray="5 3"/>
+          <rect x="65" y="55" width="30" height="30" fill="rgba(30,58,138,0.2)" stroke="#1e3a8a" stroke-width="1.8"/>
+        </svg>
         <div class="input-card">
           <h2 class="input-card-title">Configure Loading &amp; Geometry</h2>
           <div class="input-card-grid">
