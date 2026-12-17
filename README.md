@@ -1,0 +1,1 @@
+# Optimization-of-Reinforced-Concrete-Concentric-Square-Footing-
