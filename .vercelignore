@@ -1,0 +1,19 @@
+Literature papers/
+tests/
+*.pdf
+*.pptx
+*.docx
+*.xlsx
+*.bat
+streamlit_app.py
+run_pipeline.py
+requirements-local.txt
+README.md
+LICENSE
+cmd line.txt
+data/Manual_vs_ML_Comparison.csv
+data/pipeline_verification_results.csv
+src/dataset_generator.py
+src/ml_pipeline.py
+src/report_generator.py
+src/visualizer.py

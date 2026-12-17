@@ -328,7 +328,7 @@ def stage_6_launch_streamlit(port: int = DEFAULT_PORT) -> None:
         "-m",
         "streamlit",
         "run",
-        "app.py",
+        "streamlit_app.py",
         "--server.port",
         str(port),
         "--server.headless",
