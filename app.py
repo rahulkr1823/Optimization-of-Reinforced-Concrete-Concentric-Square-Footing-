@@ -55,7 +55,11 @@ def get_bundle() -> Dict[str, Any]:
     if _BUNDLE_CACHE is None:
         if not BUNDLE_PATH.exists():
             raise FileNotFoundError(f"Model bundle not found at {BUNDLE_PATH}")
-        _BUNDLE_CACHE = joblib.load(BUNDLE_PATH)
+        bundle = joblib.load(BUNDLE_PATH)
+        for m in bundle.get("models", {}).values():
+            if hasattr(m, "n_jobs"):
+                m.n_jobs = 1
+        _BUNDLE_CACHE = bundle
     return _BUNDLE_CACHE
 
 

@@ -383,7 +383,7 @@
         <label><span>Square Column Width b (mm)</span><span id="colVal">400 mm</span></label>
         <input id="colWidth" type="range" min="230" max="600" step="10" value="400" />
       </div>
-      <div class="no-print" style="display:flex; gap:8px;">
+      <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn" id="runBtn">Evaluate Design</button>
         <button class="btn btn-outline" onclick="window.print()">Print / Save PDF</button>
       </div>
@@ -520,12 +520,18 @@
   }
 
   async function runDesign() {
-    const res = await fetch('/api/design', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(getPayload()),
-    });
-    const data = await res.json();
+    try {
+      const res = await fetch('/api/design', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(getPayload()),
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        $('algoCards').innerHTML = `<div class="algo-card"><strong>Server Error (${res.status}):</strong> ${errText}</div>`;
+        return;
+      }
+      const data = await res.json();
     $('dfBadge').textContent = `Foundation Depth (Df): ${data.inputs.depth_of_foundation_m} m`;
 
     const cardsHtml = data.algorithms.map(a => `
@@ -572,6 +578,9 @@
       </tbody>`;
 
     drawSVGs(data.inputs, best);
+    } catch (err) {
+      $('algoCards').innerHTML = `<div class="algo-card"><strong>Error:</strong> ${err}</div>`;
+    }
   }
 
   function drawSVGs(inp, res) {
