@@ -170,28 +170,67 @@
       min-height: calc(100vh - 36px);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      margin-bottom: 32px;
+      justify-content: space-evenly;
+      gap: 14px;
+      margin-bottom: 28px;
     }
     .hero-wrap { position: relative; }
+    @keyframes gridDrift {
+      0% { background-position: 0 0, 0 0, 0 0; }
+      100% { background-position: 56px 56px, 56px 56px, 0 0; }
+    }
+    @keyframes loadPulse {
+      0%, 100% { transform: translateY(0); opacity: 0.78; }
+      50% { transform: translateY(4px); opacity: 1; }
+    }
+    @keyframes orbFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(14px, -10px) scale(1.06); }
+    }
     .hero {
-      min-height: 41vh;
+      position: relative;
+      overflow: hidden;
+      min-height: 39vh;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
-      background-color: #0f172a;
+      background-color: #0b132b;
       background-image:
-        linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-        linear-gradient(135deg, #0f172a 0%, #172554 55%, #1e3a8a 100%);
+        linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+        linear-gradient(135deg, #0b132b 0%, #172554 52%, #1e3a8a 100%);
       background-size: 28px 28px, 28px 28px, 100% 100%;
+      animation: gridDrift 18s linear infinite;
       color: #ffffff;
       border-radius: 16px;
-      padding: 28px 28px 54px 28px;
-      box-shadow: 0 12px 30px -6px rgba(15, 23, 42, 0.25);
+      padding: 26px 44px 54px 44px;
+      box-shadow: 0 14px 34px -8px rgba(15, 23, 42, 0.32);
     }
+    .hero-glow {
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.18), transparent 70%);
+      top: -80px;
+      right: 12%;
+      pointer-events: none;
+      animation: orbFloat 9s ease-in-out infinite;
+    }
+    .hero-svg-left, .hero-svg-right {
+      position: absolute;
+      bottom: 26px;
+      width: 155px;
+      opacity: 0.22;
+      pointer-events: none;
+    }
+    .hero-svg-left { left: 18px; }
+    .hero-svg-right { right: 18px; }
+    @media (max-width: 1100px) { .hero-svg-left, .hero-svg-right { display: none; } }
+    .hero-anim-arrow { animation: loadPulse 2.2s ease-in-out infinite; }
+    .hero-content { position: relative; z-index: 2; max-width: 960px; }
     .hero-badges {
       display: flex;
       gap: 8px;
@@ -200,28 +239,29 @@
       margin-bottom: 12px;
     }
     .hero-pill {
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(125, 211, 252, 0.32);
       color: #e0f2fe;
       font-size: 0.72rem;
       font-weight: 600;
-      padding: 4px 10px;
+      padding: 4px 11px;
       border-radius: 999px;
       letter-spacing: 0.03em;
     }
     .hero h1 {
       margin: 0 0 10px 0;
-      font-size: 1.58rem;
+      font-size: 1.88rem;
       font-weight: 800;
-      max-width: 820px;
-      line-height: 1.28;
+      max-width: 940px;
+      line-height: 1.24;
       letter-spacing: -0.02em;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
     }
     .hero p {
-      margin: 0;
+      margin: 0 auto;
       font-size: 0.9rem;
       color: #cbd5e1;
-      max-width: 700px;
+      max-width: 720px;
       line-height: 1.5;
     }
 
@@ -556,58 +596,73 @@
         <input id="formRate" type="number" min="323" max="700" step="1" value="500" />
       </div>
     </div>
-
-    <div class="side-box">
-      <h3>Depth &amp; Safety Controls</h3>
-      <label class="check-row">
-        <input id="snapSafe" type="checkbox" checked />
-        <span>Snap ML predictions to practical 50mm / 25mm safe increments</span>
-      </label>
-      <label class="check-row">
-        <input id="autoDepth" type="checkbox" checked />
-        <span>Auto Foundation Depth from Column &amp; Footing Dimensions</span>
-      </label>
-      <div class="field" id="manualDepthWrap" style="display:none;">
-        <label>Manual Foundation Depth Df (m)</label>
-        <input id="manualDepth" type="number" min="1.0" max="3.0" step="0.1" value="1.8" />
-      </div>
-      <div class="pill-info" id="dfBadge">Foundation Depth (Df): 1.8 m</div>
-    </div>
   </aside>
 
   <main class="main">
     <div class="first-screen">
       <div class="hero-wrap">
         <div class="hero">
-          <div class="hero-badges">
-            <span class="hero-pill">IS 456:2000</span>
-            <span class="hero-pill">ML Powered</span>
-            <span class="hero-pill">Auto-Verified</span>
+          <div class="hero-glow"></div>
+          <!-- Left Foundation & Excavation Elevation Graphic -->
+          <svg class="hero-svg-left" viewBox="0 0 160 130" fill="none" stroke="#7dd3fc" stroke-width="1.6">
+            <path d="M8 42 L26 42 L26 112 L134 112 L134 42 L152 42" stroke-dasharray="4 3"/>
+            <rect x="34" y="82" width="92" height="24" rx="2" fill="rgba(56,189,248,0.12)"/>
+            <rect x="68" y="34" width="24" height="48" fill="rgba(56,189,248,0.16)"/>
+            <line x1="40" y1="100" x2="120" y2="100" stroke="#e0f2fe" stroke-width="2"/>
+            <g class="hero-anim-arrow">
+              <line x1="80" y1="6" x2="80" y2="28" stroke="#38bdf8" stroke-width="2.4"/>
+              <polygon points="75,24 85,24 80,31" fill="#38bdf8" stroke="none"/>
+            </g>
+            <line x1="34" y1="120" x2="126" y2="120" stroke="#38bdf8" stroke-width="1.2"/>
+            <polygon points="46,114 52,114 49,108" fill="#7dd3fc" stroke="none"/>
+            <polygon points="77,114 83,114 80,108" fill="#7dd3fc" stroke="none"/>
+            <polygon points="108,114 114,114 111,108" fill="#7dd3fc" stroke="none"/>
+          </svg>
+          <!-- Right Plan & Shear Perimeter Graphic -->
+          <svg class="hero-svg-right" viewBox="0 0 150 130" fill="none" stroke="#7dd3fc" stroke-width="1.5">
+            <rect x="20" y="12" width="110" height="106" rx="3" fill="rgba(56,189,248,0.08)"/>
+            <line x1="28" y1="35" x2="122" y2="35" stroke-opacity="0.45"/>
+            <line x1="28" y1="55" x2="122" y2="55" stroke-opacity="0.45"/>
+            <line x1="28" y1="75" x2="122" y2="75" stroke-opacity="0.45"/>
+            <line x1="28" y1="95" x2="122" y2="95" stroke-opacity="0.45"/>
+            <line x1="45" y1="20" x2="45" y2="110" stroke-opacity="0.45"/>
+            <line x1="75" y1="20" x2="75" y2="110" stroke-opacity="0.45"/>
+            <line x1="105" y1="20" x2="105" y2="110" stroke-opacity="0.45"/>
+            <rect x="44" y="34" width="62" height="62" stroke="#38bdf8" stroke-dasharray="4 3"/>
+            <rect x="62" y="52" width="26" height="26" fill="rgba(125,211,252,0.28)" stroke="#e0f2fe"/>
+          </svg>
+
+          <div class="hero-content">
+            <div class="hero-badges">
+              <span class="hero-pill">IS 456:2000</span>
+              <span class="hero-pill">ML Powered</span>
+              <span class="hero-pill">Limit State Design</span>
+            </div>
+            <h1>Optimization of Reinforced Concrete Concentric Square Footing Under Axial Loading Condition Using Machine Learning Techniques</h1>
+            <p>Intelligent structural analysis &amp; comparative evaluation of ANN, Random Forest, and Decision Tree models against conventional IS 456:2000 footing design.</p>
           </div>
-          <h1>Optimization of RC Concentric Square Footing Using Machine Learning Techniques (IS 456:2000)</h1>
-          <p>Automated Limit State Design &amp; Cost Optimization comparing Artificial Neural Network, Random Forest, and Decision Tree against Conventional Manual Design.</p>
         </div>
 
         <div class="stats-strip">
           <div class="stat-card">
-            <div class="stat-lbl">Best Model</div>
-            <div class="stat-val" id="statBest">Random Forest</div>
-            <div class="stat-sub">Mean R² = 0.9986</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-lbl">Est. Cost Savings</div>
-            <div class="stat-val" id="statSave">--%</div>
-            <div class="stat-sub">vs. Manual Design</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-lbl">Concrete / Steel</div>
-            <div class="stat-val">M25 / Fe500</div>
-            <div class="stat-sub">Cover: 30 mm</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-lbl">Soil SBC</div>
+            <div class="stat-lbl">Safe Bearing Capacity</div>
             <div class="stat-val">200 kN/m²</div>
-            <div class="stat-sub" id="statDf">Df: 1.8 m</div>
+            <div class="stat-sub">Fixed Soil Stratum</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-lbl">Concrete Grade</div>
+            <div class="stat-val">M25 (25 MPa)</div>
+            <div class="stat-sub">IS 456:2000</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-lbl">Steel Grade</div>
+            <div class="stat-val">Fe 500</div>
+            <div class="stat-sub">HYSD Reinforcement</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-lbl">Clear Cover</div>
+            <div class="stat-val">30 mm</div>
+            <div class="stat-sub">Soil-Face Cover</div>
           </div>
         </div>
       </div>
@@ -804,11 +859,6 @@
     });
   });
 
-  $('autoDepth').addEventListener('change', () => {
-    $('manualDepthWrap').style.display = $('autoDepth').checked ? 'none' : 'block';
-    runDesign();
-  });
-
   let designTimer = null;
   function scheduleDesign() {
     clearTimeout(designTimer);
@@ -820,7 +870,7 @@
     $(id).addEventListener('change', runDesign);
   });
 
-  ['concRate', 'steelRate', 'excRate', 'formRate', 'snapSafe', 'manualDepth'].forEach(id => {
+  ['concRate', 'steelRate', 'excRate', 'formRate'].forEach(id => {
     $(id).addEventListener('change', runDesign);
   });
   $('parityTarget').addEventListener('change', loadParity);
@@ -835,9 +885,9 @@
       fck_mpa: 25.0,
       fy_mpa: 500.0,
       clear_cover_mm: 30.0,
-      snap_safe: $('snapSafe').checked,
-      auto_depth: $('autoDepth').checked,
-      depth_found_m: parseFloat($('manualDepth').value || '1.8'),
+      snap_safe: true,
+      auto_depth: true,
+      depth_found_m: 1.8,
       conc_rate: parseFloat($('concRate').value),
       steel_rate: parseFloat($('steelRate').value),
       exc_rate: parseFloat($('excRate').value),
@@ -859,9 +909,6 @@
       const data = await res.json();
       lastDesignData = data;
       const best = data.algorithms.find(x => x.is_best) || data.algorithms[1];
-      $('dfBadge').textContent = `Foundation Depth (Df): ${data.inputs.depth_of_foundation_m} m`;
-      $('statDf').textContent = `Df: ${data.inputs.depth_of_foundation_m} m`;
-      $('statSave').textContent = `${best.cost_save_pct}%`;
 
       $('algoCards').innerHTML = data.algorithms.map(a => `
         <div class="algo-card ${a.is_best ? 'best' : ''}">
@@ -1085,9 +1132,9 @@
       body: JSON.stringify({
         load_step_kn: parseInt($('batchStep').value, 10),
         col_width_mm: parseFloat($('batchCol').value),
-        snap_safe: $('snapSafe').checked,
-        auto_depth: $('autoDepth').checked,
-        depth_found_m: parseFloat($('manualDepth').value || '1.8'),
+        snap_safe: true,
+        auto_depth: true,
+        depth_found_m: 1.8,
         conc_rate: parseFloat($('concRate').value),
         steel_rate: parseFloat($('steelRate').value),
         exc_rate: parseFloat($('excRate').value),
