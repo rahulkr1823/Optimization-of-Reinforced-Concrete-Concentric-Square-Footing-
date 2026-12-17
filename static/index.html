@@ -377,14 +377,29 @@
       <p>Three-Algorithm Comparison (ANN, Random Forest, Decision Tree) with Automatic IS 456:2000 Limit State Verification &amp; Cost Optimization</p>
     </div>
 
-    <div class="input-bar">
-      <div class="slider-wrap">
-        <label><span>Axial Column Load P (kN)</span><span id="loadVal">1200 kN</span></label>
-        <input id="axialLoad" type="range" min="500" max="2500" step="50" value="1200" />
+    <div class="input-bar" style="grid-template-columns: 1fr 1fr 1.35fr auto; align-items: end;">
+      <div class="field" style="margin:0;">
+        <label>Axial Service Load P (kN) [500 – 2500]</label>
+        <input id="axialLoad" type="number" min="500" max="2500" step="50" value="1200" />
       </div>
-      <div class="slider-wrap">
-        <label><span>Square Column Width b (mm)</span><span id="colVal">400 mm</span></label>
-        <input id="colWidth" type="range" min="230" max="600" step="10" value="400" />
+      <div class="field" style="margin:0;">
+        <label>Square Column Size bc (mm) [230 – 600]</label>
+        <input id="colWidth" type="number" min="230" max="600" step="10" value="400" />
+      </div>
+      <div>
+        <label class="check-row" style="margin-bottom:4px;">
+          <input id="unlockFixed" type="checkbox" />
+          <span>Customize Fixed Parameters (SBC, M25, Fe500, Cover)</span>
+        </label>
+        <div id="fixedBanner" class="pill-info" style="margin:0; font-size:0.75rem;">
+          Fixed Constants: SBC = 200 kN/m² | Concrete = M25 | Steel = Fe 500 | Cover = 30 mm
+        </div>
+        <div id="fixedInputs" style="display:none; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:4px;">
+          <div class="field" style="margin:0;"><label>SBC</label><input id="sbcIn" type="number" min="50" max="600" step="10" value="200" /></div>
+          <div class="field" style="margin:0;"><label>fck</label><select id="fckIn"><option value="20">M20</option><option value="25" selected>M25</option><option value="30">M30</option><option value="35">M35</option><option value="40">M40</option></select></div>
+          <div class="field" style="margin:0;"><label>fy</label><select id="fyIn"><option value="415">415</option><option value="500" selected>500</option><option value="550">550</option></select></div>
+          <div class="field" style="margin:0;"><label>Cover</label><input id="coverIn" type="number" min="20" max="75" step="5" value="30" /></div>
+        </div>
       </div>
       <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn" id="runBtn">Evaluate Design</button>
@@ -530,25 +545,28 @@
     runDesign();
   });
 
-  ['axialLoad', 'colWidth'].forEach(id => {
-    $(id).addEventListener('input', () => {
-      $('loadVal').textContent = $('axialLoad').value + ' kN';
-      $('colVal').textContent = $('colWidth').value + ' mm';
-    });
-    $(id).addEventListener('change', runDesign);
+  $('unlockFixed').addEventListener('change', () => {
+    const on = $('unlockFixed').checked;
+    $('fixedBanner').style.display = on ? 'none' : 'block';
+    $('fixedInputs').style.display = on ? 'grid' : 'none';
+    runDesign();
   });
 
-  ['concRate', 'steelRate', 'excRate', 'formRate', 'snapSafe', 'manualDepth'].forEach(id => {
+  ['axialLoad', 'colWidth', 'sbcIn', 'fckIn', 'fyIn', 'coverIn', 'concRate', 'steelRate', 'excRate', 'formRate', 'snapSafe', 'manualDepth'].forEach(id => {
     $(id).addEventListener('change', runDesign);
   });
   $('runBtn').addEventListener('click', runDesign);
   $('parityTarget').addEventListener('change', loadParity);
 
   function getPayload() {
+    const unlocked = $('unlockFixed').checked;
     return {
-      axial_load_kn: parseFloat($('axialLoad').value),
-      col_width_mm: parseFloat($('colWidth').value),
-      sbc_kpa: 200.0, fck_mpa: 25.0, fy_mpa: 500.0, clear_cover_mm: 30.0,
+      axial_load_kn: parseFloat($('axialLoad').value || '1200'),
+      col_width_mm: parseFloat($('colWidth').value || '400'),
+      sbc_kpa: unlocked ? parseFloat($('sbcIn').value || '200') : 200.0,
+      fck_mpa: unlocked ? parseFloat($('fckIn').value || '25') : 25.0,
+      fy_mpa: unlocked ? parseFloat($('fyIn').value || '500') : 500.0,
+      clear_cover_mm: unlocked ? parseFloat($('coverIn').value || '30') : 30.0,
       snap_safe: $('snapSafe').checked,
       auto_depth: $('autoDepth').checked,
       depth_found_m: parseFloat($('manualDepth').value || '1.8'),
@@ -830,62 +848,102 @@
     const m = lastDesignData.manual;
     const o = lastDesignData.optimizer;
     const best = lastDesignData.algorithms.find(x => x.is_best) || lastDesignData.algorithms[1];
+    const fmtDim = (r) => `${r.width_m.toFixed(2)}x${r.width_m.toFixed(2)}x${Math.round(r.depth_overall_mm)}`;
 
-    doc.setFontSize(14);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(15);
     doc.setTextColor(15, 23, 42);
-    doc.text('IS 456:2000 RC Square Footing ML Optimization Report', 14, 16);
-    doc.setFontSize(9.5);
-    doc.setTextColor(30, 64, 175);
-    doc.text(`Axial Load P = ${inp.axial_load_kn} kN | Col = ${inp.col_width_mm}x${inp.col_width_mm} mm | SBC = ${inp.sbc_kpa} kPa | M25 | Fe 500 | Df = ${inp.depth_of_foundation_m} m`, 14, 23);
+    doc.text('IS 456:2000 Concentric Square Footing — ML Optimization Report', 105, 18, { align: 'center' });
 
-    const optConcSave = ((1 - o.concrete_volume_m3 / m.concrete_volume_m3) * 100).toFixed(1);
-    const optSteelSave = ((1 - o.steel_weight_kg / m.steel_weight_kg) * 100).toFixed(1);
-    const optCostSave = ((1 - o.total_cost / m.total_cost) * 100).toFixed(1);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.setTextColor(71, 85, 105);
+    doc.text('Comparison of Artificial Neural Network (ANN), Random Forest (RF), and Decision Tree (DT) against Conventional Manual Design.', 14, 26, { maxWidth: 182 });
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11.5);
+    doc.setTextColor(30, 58, 138);
+    doc.text('1. Design Input Parameters', 14, 37);
+
+    doc.autoTable({
+      startY: 40,
+      head: [['Parameter', 'Value', 'Unit / Standard']],
+      body: [
+        ['Axial Service Load (P)', `${inp.axial_load_kn.toFixed(1)}`, 'kN'],
+        ['Square Column Size (bc)', `${Math.round(inp.col_width_mm)} x ${Math.round(inp.col_width_mm)}`, 'mm'],
+        ['Safe Bearing Capacity (SBC)', `${inp.sbc_kpa.toFixed(1)}`, 'kN/m² (Fixed)'],
+        ['Concrete Grade (fck)', `M${Math.round(inp.fck_mpa)} (${Math.round(inp.fck_mpa)} MPa)`, 'IS 456:2000'],
+        ['Steel Grade (fy)', `Fe ${Math.round(inp.fy_mpa)} (${Math.round(inp.fy_mpa)} MPa)`, 'IS 456:2000'],
+        ['Clear Cover', `${Math.round(inp.clear_cover_mm)}`, 'mm'],
+      ],
+      styles: { fontSize: 8.5, cellPadding: 2.2 },
+      headStyles: { fillColor: [30, 41, 59], textColor: 255 },
+      alternateRowStyles: { fillColor: [248, 250, 252] },
+    });
+
+    const y2 = doc.lastAutoTable.finalY + 8;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11.5);
+    doc.setTextColor(30, 58, 138);
+    doc.text('2. Comparison: Manual vs Optimizer vs ML Algorithms (Evaluated per IS 456:2000)', 14, y2);
 
     const compRows = [
-      ['Conventional Manual', m.footing_dimension, m.concrete_volume_m3, '0.0%', m.steel_weight_kg, '0.0%', Math.round(m.total_cost).toLocaleString(), '0.0%', m.is_safe ? 'SAFE' : 'FAIL'],
-      ['IS 456 Optimizer', o.footing_dimension, o.concrete_volume_m3, `${optConcSave}%`, o.steel_weight_kg, `${optSteelSave}%`, Math.round(o.total_cost).toLocaleString(), `${optCostSave}%`, o.is_safe ? 'SAFE' : 'FAIL'],
+      ['Conventional Manual', fmtDim(m), Math.round(m.ast_provided_mm2), m.concrete_volume_m3.toFixed(3), m.steel_volume_m3.toFixed(5), m.steel_weight_kg.toFixed(1), Math.round(m.total_cost).toLocaleString(), m.is_safe ? 'SAFE' : 'UNSAFE'],
+      ['IS 456 Exact Optimizer', fmtDim(o), Math.round(o.ast_provided_mm2), o.concrete_volume_m3.toFixed(3), o.steel_volume_m3.toFixed(5), o.steel_weight_kg.toFixed(1), Math.round(o.total_cost).toLocaleString(), o.is_safe ? 'SAFE' : 'UNSAFE'],
       ...lastDesignData.algorithms.map(a => [
-        a.model_name + (a.is_best ? ' [BEST]' : ''),
-        a.footing_dimension,
-        a.concrete_volume_m3,
-        `${a.conc_save_pct}%`,
-        a.steel_weight_kg,
-        `${a.steel_save_pct}%`,
+        a.model_name.replace(' (ANN)', '').replace(' (RF)', '').replace(' (DT)', '') + (a.is_best ? ' *' : ''),
+        fmtDim(a),
+        Math.round(a.ast_provided_mm2),
+        a.concrete_volume_m3.toFixed(3),
+        a.steel_volume_m3.toFixed(5),
+        a.steel_weight_kg.toFixed(1),
         Math.round(a.total_cost).toLocaleString(),
-        `${a.cost_save_pct}%`,
-        a.is_safe ? 'SAFE' : 'FAIL'
+        a.is_safe ? 'SAFE' : 'UNSAFE'
       ])
     ];
 
     doc.autoTable({
-      startY: 29,
-      head: [['Method', 'Dimension', 'Conc (m3)', 'Conc Saved', 'Steel (kg)', 'Steel Saved', 'Cost (INR)', 'Cost Saved', 'IS 456']],
+      startY: y2 + 3,
+      head: [['Method / Algorithm', 'Dimension (m×m×mm)', 'Ast (mm²)', 'Vol Con (m³)', 'Vol St (m³)', 'Wt St (kg)', 'Cost (INR)', 'Status']],
       body: compRows,
-      styles: { fontSize: 7.5, cellPadding: 2 },
-      headStyles: { fillColor: [30, 58, 138] },
+      styles: { fontSize: 7.8, cellPadding: 2.2, halign: 'center' },
+      columnStyles: { 0: { halign: 'left' } },
+      headStyles: { fillColor: [30, 58, 138], textColor: 255 },
+      alternateRowStyles: { fillColor: [241, 245, 249] },
     });
 
-    const y2 = doc.lastAutoTable.finalY + 8;
-    doc.setFontSize(11);
-    doc.setTextColor(15, 23, 42);
-    doc.text(`Detailed IS 456:2000 Verification (${best.model_name})`, 14, y2);
+    const y3 = doc.lastAutoTable.finalY + 8;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11.5);
+    doc.setTextColor(30, 58, 138);
+    doc.text(`3. IS 456:2000 Structural Verification — ${best.model_name}`, 14, y3);
 
     doc.autoTable({
-      startY: y2 + 4,
-      head: [['IS 456 Check / Parameter', 'Actual Value', 'Allowable / Limit', 'Ratio / Status']],
+      startY: y3 + 3,
+      head: [['IS 456 Check', 'Calculated Value', 'Permissible Limit', 'Ratio (<= 1.0)', 'Status']],
       body: [
-        ['1. Gross Bearing Pressure', `${best.gross_bearing_kpa} kPa`, `${inp.sbc_kpa} kPa`, `${best.bearing_ratio} (SAFE)`],
-        ['2. One-Way Shear (at d)', `${best.tau_v1_mpa} MPa`, `${best.tau_c_mpa} MPa`, `${best.one_way_shear_ratio} (SAFE)`],
-        ['3. Two-Way Punching Shear (d/2)', `${best.tau_p_mpa} MPa`, `${best.tau_p_allow_mpa} MPa`, `${best.two_way_shear_ratio} (SAFE)`],
-        ['4. Flexural Steel & Moment', `${best.ast_provided_mm2} mm2 (Mu=${best.mu_knm} kNm)`, `Min ${best.ast_min_mm2} mm2`, `Ratio ${best.flexure_ratio}`],
-        ['5. Reinforcement Detailing', `${best.num_bars_each_way} nos. Ø${best.bar_dia_mm} @ ${Math.round(best.bar_spacing_mm)} mm c/c`, 'Spacing <= 300 mm', best.ld_safe ? 'Ld SAFE' : 'Ld FAIL'],
+        ['1. Bearing Pressure', `${best.gross_bearing_kpa.toFixed(2)} kN/m²`, `${inp.sbc_kpa.toFixed(1)} kN/m²`, best.bearing_ratio.toFixed(3), best.bearing_safe ? 'SAFE' : 'UNSAFE'],
+        ['2. One-Way Shear (at d)', `${best.tau_v1_mpa.toFixed(3)} MPa`, `${best.tau_c_mpa.toFixed(3)} MPa`, best.one_way_shear_ratio.toFixed(3), best.one_way_shear_safe ? 'SAFE' : 'UNSAFE'],
+        ['3. Two-Way Shear (at d/2)', `${best.tau_p_mpa.toFixed(3)} MPa`, `${best.tau_p_allow_mpa.toFixed(3)} MPa`, best.two_way_shear_ratio.toFixed(3), best.two_way_shear_safe ? 'SAFE' : 'UNSAFE'],
+        ['4. Flexural Moment', `${best.mu_knm.toFixed(2)} kNm`, `${(best.mu_lim_knm || 0).toFixed(2)} kNm (lim)`, best.flexure_ratio.toFixed(3), best.flexure_safe ? 'SAFE' : 'UNSAFE'],
+        ['5. Development Length (Ld)', `${Math.round(best.ld_required_mm)} mm req`, `${Math.round(best.ld_available_mm)} mm avail`, '-', best.ld_safe ? 'SAFE' : 'UNSAFE'],
       ],
-      styles: { fontSize: 8, cellPadding: 2.5 },
-      headStyles: { fillColor: [29, 78, 216] },
+      styles: { fontSize: 8.2, cellPadding: 2.2, halign: 'center' },
+      columnStyles: { 0: { halign: 'left' } },
+      headStyles: { fillColor: [15, 118, 110], textColor: 255 },
+      alternateRowStyles: { fillColor: [248, 250, 252] },
     });
 
-    doc.save(`IS456_Footing_Report_${inp.axial_load_kn}kN.pdf`);
+    const y4 = doc.lastAutoTable.finalY + 7;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    doc.setTextColor(15, 23, 42);
+    doc.text(
+      `Optimization Summary vs Conventional Manual Design: Concrete Savings: ${best.conc_save_pct}% | Steel Savings: ${best.steel_save_pct}% | Cost Savings: ${best.cost_save_pct}%.`,
+      14, y4, { maxWidth: 182 }
+    );
+
+    doc.save(`IS456_Footing_Report_${Math.round(inp.axial_load_kn)}kN.pdf`);
   });
 
   runDesign();

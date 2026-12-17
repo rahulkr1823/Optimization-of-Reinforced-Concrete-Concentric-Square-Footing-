@@ -92,6 +92,7 @@ def result_to_dict(res: FootingAnalysisResult) -> Dict[str, Any]:
         "bearing_ratio": round(res.bearing_ratio, 3),
         "bearing_safe": bool(res.bearing_ratio <= 1.0),
         "mu_knm": round(res.bending_moment_knm, 2),
+        "mu_lim_knm": round(res.mu_lim_knm, 2),
         "ast_required_mm2": round(res.ast_required_mm2, 1),
         "ast_min_mm2": round(res.ast_min_mm2, 1),
         "ast_provided_mm2": round(res.ast_provided_mm2, 1),
